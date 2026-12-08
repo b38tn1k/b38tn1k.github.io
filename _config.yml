@@ -42,6 +42,8 @@ exclude:
   - "*.py"
   - Gemfile
   - Gemfile.lock
+  - up.sh
+  - down.sh
   - vendor
   - README.md
   - LICENSE.md

@@ -4,7 +4,7 @@ title: "learning about local coding agents"
 date: 2026-11-19
 categories: [code, ai]
 wide: true
-published: false
+published: true
 permalink: /code/ai/2026/11/19/local-coding-agents/
 ---
 

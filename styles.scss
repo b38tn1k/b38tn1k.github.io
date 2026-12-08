@@ -160,7 +160,6 @@ body.wide { --measure: 104ch; }
   font-weight: normal;
   text-transform: uppercase;
   letter-spacing: .1em;
-  &::before { content: "## " / ""; }
 }
 
 .count { color: var(--dim); }
@@ -244,10 +243,9 @@ body.wide { --measure: 104ch; }
 // The game-jam articles inline each devlog entry, dates included.
 .post-date { display: block; margin: -.3rem 0 1rem; color: var(--dim); }
 
-// Markdown-style prefixes: reads as a heading level without relying on size alone.
 .post-body, .page-body {
   h2, h3, h4 { margin: 2rem 0 .5rem; line-height: 1.3; }
-  h2 { font-size: 1.3rem; }
+  h2 { margin-bottom: .75rem; font-size: 1.3rem; }
   h3 { font-size: 1.1rem; }
   h4 { font-size: 1rem; }
 
@@ -274,13 +272,6 @@ body.wide { --measure: 104ch; }
   th { background: var(--panel); }
 }
 
-// Markdown-style prefixes: signals heading depth without relying on size alone.
-.post-body {
-  h2::before { content: "## "   / ""; color: var(--dim); }
-  h3::before { content: "### "  / ""; color: var(--dim); }
-  h4::before { content: "#### " / ""; color: var(--dim); }
-}
-
 // Entry and card lists sit inside a body wrapper but are not prose lists.
 .post-body, .page-body {
   .entries, .cards { padding-left: 0; }
@@ -294,16 +285,9 @@ body.wide { --measure: 104ch; }
   .devlog-title {
     margin-top: 2.5rem;
     font-size: 1.45rem;
-    &::before { content: "## " / ""; color: var(--dim); }
   }
-  .devlog h2:not(.devlog-title) {
-    font-size: 1.05rem;
-    &::before { content: "### " / ""; color: var(--dim); }
-  }
-  .devlog h3 {
-    font-size: 1rem;
-    &::before { content: "#### " / ""; color: var(--dim); }
-  }
+  .devlog h2:not(.devlog-title) { font-size: 1.05rem; }
+  .devlog h3 { font-size: 1rem; }
 }
 
 // ── code ──────────────────────────────────────────────────────────────

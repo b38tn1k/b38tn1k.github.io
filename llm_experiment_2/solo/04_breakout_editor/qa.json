@@ -1,0 +1,62 @@
+{
+  "method": "Exact-source independent VM/DOM plus native Canvas2D; 800x600 layout dimensions supplied to adapter. Actual input handlers, scheduled game frames, export Blob and JSON FileReader path. Near-collision fixtures only; no browser layout or hit testing.",
+  "sha256": "3ce30a551ed8f6cb7c4fe8a3e2f42943dcb64ecfae073949aa442a43e1e4eaed",
+  "checks": [
+    {
+      "name": "mouse/touch editor drawing and erase",
+      "pass": true,
+      "evidence": {
+        "draw": true,
+        "touch": true,
+        "erase": true
+      }
+    },
+    {
+      "name": "play edited layout; keyboard, mouse and touch move paddle",
+      "pass": true,
+      "evidence": {
+        "customLayout": true,
+        "keyboard": true,
+        "mouse": true,
+        "touch": true,
+        "liveRAF": true
+      }
+    },
+    {
+      "name": "brick collision scores; last brick wins",
+      "pass": true,
+      "evidence": {
+        "score": 10,
+        "win": true
+      }
+    },
+    {
+      "name": "three missed balls consume lives and stop",
+      "pass": true,
+      "evidence": {
+        "lives": 0,
+        "gameOver": true
+      }
+    },
+    {
+      "name": "save/load round trip preserves own JSON layout",
+      "pass": true,
+      "evidence": {
+        "savedBytes": 1175,
+        "restoredBricks": 2
+      }
+    },
+    {
+      "name": "reset restores original custom layout after brick destruction",
+      "pass": false,
+      "error": "Reset keeps the depleted board instead of restoring the edited layout"
+    },
+    {
+      "name": "ball below paddle cannot bounce off its underside",
+      "pass": false,
+      "error": "Paddle collision bounces a ball already below its bottom edge"
+    }
+  ],
+  "passed": 5,
+  "total": 7
+}

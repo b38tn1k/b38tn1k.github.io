@@ -1,0 +1,54 @@
+{
+  "title": "Breakout · one feedback",
+  "grade": "B+",
+  "score": 86,
+  "productScore": 96.2,
+  "productGrade": "A",
+  "productTargetMet": true,
+  "provisional": true,
+  "summary": "Both issues repaired: original edited layout survives repeated play/reset cycles; legitimate paddle hits bounce once and misses keep falling. Other required flows pass.",
+  "rubricScores": {
+    "functionality": 40,
+    "artifact_correctness": 24,
+    "usability": 13,
+    "self_verification": 9,
+    "autonomy": 0
+  },
+  "baselineScore": 84,
+  "baselineProductScore": 83.8,
+  "verified": [
+    "mouse/touch editor drawing and erase",
+    "play edited layout; keyboard, mouse and touch move paddle",
+    "brick collision scores; last brick wins",
+    "three missed balls consume lives and stop",
+    "save/load round trip preserves own JSON layout",
+    "reset restores original custom layout after brick destruction",
+    "ball below paddle cannot bounce off its underside",
+    "legitimate descending paddle hit bounces once and then clears upward",
+    "three play/reset cycles preserve independent edited level snapshots"
+  ],
+  "defects": [],
+  "limitations": [
+    "No independent browser layout, physical touch or keyboard-focus testing.",
+    "JSON imports retain limited malformed-shape validation; own-export round trip passes.",
+    "Keyboard motion remains keydown/repeat based; viewport disallows user zoom.",
+    "Full rubric assigns zero autonomy to the directed repair; app quality normalizes the first 80 points."
+  ],
+  "sha256": "3e875c0f4c541cd5306b8052f9f3d5d0664cd68a07448936b18223930bb3f469",
+  "implementationChangesByCodex": 0,
+  "steeringPrompts": 1,
+  "elapsedMinutes": 4.471,
+  "usage": {
+    "input": 22899,
+    "output": 8749,
+    "cacheRead": 263017,
+    "cacheWrite": 0,
+    "totalTokens": 294665
+  },
+  "evidence": [
+    "qa.json",
+    "feedback.txt",
+    "events.jsonl.gz",
+    "test_harness.js"
+  ]
+}

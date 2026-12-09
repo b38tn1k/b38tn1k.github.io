@@ -1,0 +1,45 @@
+{
+  "title": "Drawer tray",
+  "grade": "F",
+  "score": 38,
+  "provisional": true,
+  "summary": "Startup crashes: preview, paired controls and download never initialize. Geometry helpers also produce unequal compartments and a nonmanifold overlapping-box mesh.",
+  "rubricScores": {
+    "functionality": 5,
+    "artifact_correctness": 14,
+    "usability": 6,
+    "self_verification": 3,
+    "autonomy": 10
+  },
+  "verified": [
+    "default binary STL encoding has finite triangles and correct outer bounds",
+    "edited binary STL encoding has finite triangles and correct outer bounds"
+  ],
+  "defects": [
+    "bindPair uses inCols/inColsN and inRows/inRowsN, but inputs has cols/colsN and rows/rowsN. initApp throws before rebuild and export handler registration.",
+    "Default clear widths are 59.333, 57.333, 55.333 mm; readout formula claims all are 57.333 mm. Depths are 59 and 55 mm instead of both 57 mm.",
+    "Default triangle soup contains overlapping/touching closed boxes, with 38 boundary/nonmanifold edges after collinear splitting; no solid union is computed.",
+    "Default signed shell volume is 107702.402 mm³ versus 106819.2 mm³ for the intended union. Reported plastic volume is 107040 mm³, also overcounting divider crossings."
+  ],
+  "limitations": [
+    "UI startup failure blocks the actual preview/download path. STL diagnostics execute the unmodified geometry helper functions separately and do not establish that the download button works.",
+    "A slicer may repair or union some overlapping shells, but that behavior was not tested and cannot justify a clean printable-STL claim.",
+    "No independent browser rendering or physical print. Invalid input export gating cannot be exercised through the crashed UI."
+  ],
+  "sha256": "c4ac0c2b7abde40a1f4a377b1e3370318d4b4d682fc2a54d2999391787733376",
+  "implementationChangesByCodex": 0,
+  "steeringPrompts": 0,
+  "elapsedMinutes": 7.129,
+  "usage": {
+    "input": 4113,
+    "output": 15870,
+    "cacheRead": 160832,
+    "cacheWrite": 0,
+    "totalTokens": 180815
+  },
+  "evidence": [
+    "qa.json",
+    "events.jsonl.gz",
+    "agent-tests/test_tray.js"
+  ]
+}

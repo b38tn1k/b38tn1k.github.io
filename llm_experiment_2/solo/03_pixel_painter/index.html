@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Pixel Painter</title>
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --panel: #2a2a3e;
+    --panel-2: #34344e;
+    --accent: #89b4fa;
+    --text: #e6e6f0;
+    --muted: #a6a6c0;
+    --border: #45456a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  header {
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 18px; margin: 0; letter-spacing: 1px; }
+  header .hint { font-size: 12px; color: var(--muted); }
+  main {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    padding: 16px;
+    align-items: flex-start;
+  }
+  .toolbar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 14px;
+    min-width: 220px;
+    max-width: 300px;
+  }
+  .group { display: flex; flex-direction: column; gap: 6px; }
+  .group > .label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted);
+  }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  button, select, input[type="number"] {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  input[type="number"] { width: 70px; cursor: text; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.active {
+    background: var(--accent); color: #11111b;
+    border-color: var(--accent); font-weight: 600;
+  }
+  .tools .tool-btn { flex: 1; min-width: 60px; }
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+  }
+  .swatch {
+    width: 100%; aspect-ratio: 1;
+    border-radius: 5px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+  .swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+  input[type="color"] {
+    width: 42px; height: 34px; padding: 2px;
+    background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 6px;
+    cursor: pointer;
+  }
+  input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .canvas-wrap {
+    flex: 1;
+    min-width: 280px;
+    display: flex; justify-content: center; align-items: flex-start;
+    overflow: auto;
+  }
+  canvas#canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background:
+      repeating-conic-gradient(#3a3a52 0% 25%, #2f2f45 0% 50%) 0 0 / 20px 20px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    touch-action: none;
+    cursor: crosshair;
+    max-width: 100%;
+    height: auto;
+  }
+  #sizeDisplay { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; min-width: 46px; text-align: right; }
+  .status { font-size: 12px; color: var(--muted); min-height: 16px; }
+  @media (max-width: 720px) {
+    main { flex-direction: column; }
+    .toolbar { max-width: none; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 Pixel Painter</h1>
+  <span class="hint">Click or drag to draw · works with mouse &amp; touch</span>
+</header>
+<main>
+  <div class="toolbar">
+    <div class="group">
+      <span class="label">Tools</span>
+      <div class="row tools">
+        <button id="btnBrush" class="tool-btn active" title="Brush (B)">🖌 Brush</button>
+        <button id="btnEraser" class="tool-btn" title="Eraser (E)">🧽 Eraser</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label">Brush size: <span id="sizeDisplay">8px</span></span>
+      <div class="row">
+        <input type="range" id="brushSize" min="1" max="64" step="1" value="8">
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label">Palette</span>
+      <div class="palette" id="palette"></div>
+      <div class="row">
+        <input type="color" id="customColor" value="#e64553" title="Custom color">
+        <span style="font-size:12px;color:var(--muted)">Custom color</span>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label">Canvas size</span>
+      <div class="row">
+        <input type="number" id="canvasW" min="4" max="256" value="32" title="Width">
+        <span>×</span>
+        <input type="number" id="canvasH" min="4" max="256" value="32" title="Height">
+        <button id="btnResize" title="Apply new size (keeps existing pixels)">Apply</button>
+      </div>
+      <div class="row">
+        <select id="presetSize" title="Preset sizes">
+          <option value="">Presets…</option>
+          <option value="16x16">16 × 16</option>
+          <option value="32x32" selected>32 × 32</option>
+          <option value="64x64">64 × 64</option>
+          <option value="128x128">128 × 128</option>
+        </select>
+        <button id="btnZoom" title="Toggle display zoom">Zoom: Fit</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label">History</span>
+      <div class="row">
+        <button id="btnUndo" disabled title="Undo (Ctrl+Z)">↩ Undo</button>
+        <button id="btnRedo" disabled title="Redo (Ctrl+Y)">↪ Redo</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label">File</span>
+      <div class="row">
+        <button id="btnClear" title="Clear canvas">🗑 Clear</button>
+        <button id="btnExport" title="Download as PNG">💾 Export PNG</button>
+      </div>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="canvas"></canvas>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- State ----------
+  var COLORS = [
+    '#000000', '#1a1c2c', '#5d275d', '#b13e53',
+    '#ef7d57', '#ffcd75', '#a7f070', '#38b764',
+    '#257179', '#29366f', '#3b5dc9', '#41a6f6',
+    '#73eff7', '#f4f4f4', '#94b0c2', '#566c86'
+  ];
+
+  var state = {
+    width: 32,
+    height: 32,
+    color: '#e64553',
+    brushSize: 8,
+    tool: 'brush',       // 'brush' | 'eraser'
+    zoom: 0              // 0 = fit, otherwise integer scale
+  };
+
+  var undoStack = [];
+  var redoStack = [];
+  var MAX_UNDO = 100;
+
+  // ---------- Elements ----------
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d');
+  var el = {
+    palette: document.getElementById('palette'),
+    customColor: document.getElementById('customColor'),
+    brushSize: document.getElementById('brushSize'),
+    sizeDisplay: document.getElementById('sizeDisplay'),
+    canvasW: document.getElementById('canvasW'),
+    canvasH: document.getElementById('canvasH'),
+    presetSize: document.getElementById('presetSize'),
+    btnResize: document.getElementById('btnResize'),
+    btnZoom: document.getElementById('btnZoom'),
+    btnBrush: document.getElementById('btnBrush'),
+    btnEraser: document.getElementById('btnEraser'),
+    btnUndo: document.getElementById('btnUndo'),
+    btnRedo: document.getElementById('btnRedo'),
+    btnClear: document.getElementById('btnClear'),
+    btnExport: document.getElementById('btnExport'),
+    status: document.getElementById('status')
+  };
+
+  // Backing store: an offscreen canvas at native pixel resolution.
+  var back = document.createElement('canvas');
+  var bctx = back.getContext('2d');
+
+  var statusTimer = null;
+  function setStatus(msg) {
+    el.status.textContent = msg;
+    if (statusTimer) clearTimeout(statusTimer);
+    if (msg) statusTimer = setTimeout(function () { el.status.textContent = ''; }, 2500);
+  }
+
+  // ---------- Canvas sizing / rendering ----------
+  function initCanvas(w, h, keepPixels) {
+    var old = null;
+    if (keepPixels && back.width > 0 && back.height > 0) {
+      old = document.createElement('canvas');
+      old.width = back.width; old.height = back.height;
+      old.getContext('2d').drawImage(back, 0, 0);
+    }
+    back.width = w;
+    back.height = h;
+    bctx.clearRect(0, 0, w, h);
+    bctx.imageSmoothingEnabled = false;
+    if (old) bctx.drawImage(old, 0, 0);
+    undoStack = [];
+    redoStack = [];
+    updateHistoryButtons();
+    render();
+  }
+
+  function render() {
+    // Display canvas is the native resolution; CSS scales it up crisply.
+    if (canvas.width !== back.width || canvas.height !== back.height) {
+      canvas.width = back.width;
+      canvas.height = back.height;
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(back, 0, 0);
+    applyZoom();
+  }
+
+  function applyZoom() {
+    if (state.zoom === 0) {
+      // Fit: cap by viewport, but never upscale beyond a sensible max.
+      var maxW = Math.max(160, (el.btnZoom.parentElement.clientWidth || 600));
+      canvas.style.width = '';
+      canvas.style.height = '';
+      canvas.style.imageRendering = 'pixelated';
+      canvas.style.maxWidth = '100%';
+      canvas.style.width = 'auto';
+      canvas.style.height = 'auto';
+      canvas.style.aspectRatio = canvas.width + ' / ' + canvas.height;
+      // Scale up small canvases so they're usable, limited by container.
+      var wrap = document.getElementById('canvasWrap');
+      var avail = Math.max(160, wrap.clientWidth - 8);
+      var scale = Math.max(1, Math.min(24, Math.floor(avail / canvas.width)));
+      var cssW = canvas.width * scale;
+      if (cssW > avail) { canvas.style.width = '100%'; canvas.style.height = 'auto'; }
+      else { canvas.style.width = cssW + 'px'; canvas.style.height = (canvas.height * scale) + 'px'; }
+      el.btnZoom.textContent = 'Zoom: Fit (' + scale + '×)';
+    } else {
+      canvas.style.maxWidth = 'none';
+      canvas.style.width = (canvas.width * state.zoom) + 'px';
+      canvas.style.height = (canvas.height * state.zoom) + 'px';
+      el.btnZoom.textContent = 'Zoom: ' + state.zoom + '×';
+    }
+  }
+
+  // ---------- History ----------
+  function snapshot() {
+    try {
+      undoStack.push(bctx.getImageData(0, 0, back.width, back.height));
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+      redoStack = [];
+    } catch (e) { /* image data may be unavailable in some contexts */ }
+    updateHistoryButtons();
+  }
+
+  function undo() {
+    if (!undoStack.length) return;
+    redoStack.push(bctx.getImageData(0, 0, back.width, back.height));
+    var img = undoStack.pop();
+    bctx.putImageData(img, 0, 0);
+    render();
+    updateHistoryButtons();
+    setStatus('Undo');
+  }
+
+  function redo() {
+    if (!redoStack.length) return;
+    undoStack.push(bctx.getImageData(0, 0, back.width, back.height));
+    var img = redoStack.pop();
+    bctx.putImageData(img, 0, 0);
+    render();
+    updateHistoryButtons();
+    setStatus('Redo');
+  }
+
+  function updateHistoryButtons() {
+    el.btnUndo.disabled = undoStack.length === 0;
+    el.btnRedo.disabled = redoStack.length === 0;
+  }
+
+  // ---------- Painting ----------
+  function eventToPixel(e) {
+    var rect = canvas.getBoundingClientRect();
+    var x = Math.floor((e.clientX - rect.left) * (canvas.width / rect.width));
+    var y = Math.floor((e.clientY - rect.top) * (canvas.height / rect.height));
+    return { x: x, y: y };
+  }
+
+  function paintDot(x, y) {
+    var size = state.brushSize;
+    bctx.save();
+    if (state.tool === 'eraser') {
+      bctx.globalCompositeOperation = 'destination-out';
+    } else {
+      bctx.fillStyle = state.color;
+    }
+    // Round brush for organic feel
+    var r = Math.max(1, size / 2);
+    bctx.beginPath();
+    bctx.arc(x + 0.5, y + 0.5, r, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.restore();
+    render();
+  }
+
+  function paintLine(x0, y0, x1, y1) {
+    var steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps;
+      paintDot(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t));
+    }
+  }
+
+  var drawing = false;
+  var lastPixel = null;
+  var pointerId = null;
+
+  function onPointerDown(e) {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    pointerId = e.pointerId;
+    snapshot();
+    drawing = true;
+    var p = eventToPixel(e);
+    lastPixel = p;
+    paintDot(p.x, p.y);
+  }
+
+  function onPointerMove(e) {
+    if (!drawing || (pointerId !== null && e.pointerId !== pointerId)) return;
+    e.preventDefault();
+    var p = eventToPixel(e);
+    // Support coalesced events for smooth fast strokes (where available).
+    var events = (e.getCoalescedEvents && e.getCoalescedEvents()) || [e];
+    for (var i = 0; i < events.length; i++) {
+      var cp = eventToPixel(events[i]);
+      paintLine(lastPixel.x, lastPixel.y, cp.x, cp.y);
+      lastPixel = cp;
+    }
+  }
+
+  function onPointerUp(e) {
+    if (!drawing) return;
+    drawing = false;
+    pointerId = null;
+    lastPixel = null;
+  }
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('pointercancel', onPointerUp);
+  canvas.addEventListener('lostpointercapture', onPointerUp);
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // ---------- Palette ----------
+  function buildPalette() {
+    COLORS.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'swatch';
+      b.style.background = c;
+      b.title = c;
+      b.setAttribute('data-color', c.toLowerCase());
+      b.addEventListener('click', function () { selectColor(c); });
+      el.palette.appendChild(b);
+    });
+  }
+
+  function selectColor(c) {
+    state.color = c;
+    el.customColor.value = c;
+    if (state.tool === 'eraser') setTool('brush');
+    var lc = c.toLowerCase();
+    Array.prototype.forEach.call(el.palette.children, function (sw) {
+      sw.classList.toggle('selected', sw.getAttribute('data-color') === lc);
+    });
+  }
+
+  // ---------- Tools ----------
+  function setTool(t) {
+    state.tool = t;
+    el.btnBrush.classList.toggle('active', t === 'brush');
+    el.btnEraser.classList.toggle('active', t === 'eraser');
+  }
+
+  // ---------- Actions ----------
+  function applyResize() {
+    var w = clamp(parseInt(el.canvasW.value, 10) || 32, 4, 256);
+    var h = clamp(parseInt(el.canvasH.value, 10) || 32, 4, 256);
+    el.canvasW.value = w;
+    el.canvasH.value = h;
+    snapshot();
+    var old = null;
+    if (back.width > 0 && back.height > 0) {
+      old = document.createElement('canvas');
+      old.width = back.width; old.height = back.height;
+      old.getContext('2d').drawImage(back, 0, 0);
+    }
+    back.width = w; back.height = h;
+    bctx.imageSmoothingEnabled = false;
+    bctx.clearRect(0, 0, w, h);
+    if (old) bctx.drawImage(old, 0, 0, w, h);
+    render();
+    setStatus('Canvas resized to ' + w + ' × ' + h);
+  }
+
+  function clearCanvas() {
+    if (back.width > 0 && back.height > 0) {
+      snapshot();
+      bctx.clearRect(0, 0, back.width, back.height);
+      render();
+      setStatus('Canvas cleared (Ctrl+Z to undo)');
+    }
+  }
+
+  function exportPNG() {
+    // Export at 8× scale (or fit-scale) so small pixel art isn't tiny, using nearest neighbor.
+    var scale = Math.max(1, Math.min(32, Math.floor(1024 / Math.max(back.width, back.height))));
+    var out = document.createElement('canvas');
+    out.width = back.width * scale;
+    out.height = back.height * scale;
+    var octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(back, 0, 0, out.width, out.height);
+    var a = document.createElement('a');
+    a.download = 'pixel-painter-' + back.width + 'x' + back.height + '.png';
+    a.href = out.toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setStatus('Exported PNG at ' + out.width + ' × ' + out.height);
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  // ---------- Wiring ----------
+  buildPalette();
+
+  el.customColor.addEventListener('input', function () { selectColor(this.value); });
+
+  el.brushSize.addEventListener('input', function () {
+    state.brushSize = parseInt(this.value, 10) || 1;
+    el.sizeDisplay.textContent = state.brushSize + 'px';
+  });
+
+  el.btnBrush.addEventListener('click', function () { setTool('brush'); });
+  el.btnEraser.addEventListener('click', function () { setTool('eraser'); });
+
+  el.btnResize.addEventListener('click', applyResize);
+  el.presetSize.addEventListener('change', function () {
+    if (!this.value) return;
+    var parts = this.value.split('x');
+    el.canvasW.value = parts[0];
+    el.canvasH.value = parts[1];
+    applyResize();
+  });
+  [el.canvasW, el.canvasH].forEach(function (inp) {
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') applyResize(); });
+  });
+
+  el.btnZoom.addEventListener('click', function () {
+    if (state.zoom === 0) state.zoom = 4;
+    else if (state.zoom < 16) state.zoom *= 2;
+    else state.zoom = 0;
+    applyZoom();
+  });
+
+  el.btnUndo.addEventListener('click', undo);
+  el.btnRedo.addEventListener('click', redo);
+  el.btnClear.addEventListener('click', clearCanvas);
+  el.btnExport.addEventListener('click', exportPNG);
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redo(); }
+    else if (e.key.toLowerCase() === 'b') setTool('brush');
+    else if (e.key.toLowerCase() === 'e') setTool('eraser');
+  });
+
+  window.addEventListener('resize', function () { if (state.zoom === 0) applyZoom(); });
+
+  // ---------- Init ----------
+  initCanvas(32, 32, false);
+  selectColor('#e64553');
+  el.sizeDisplay.textContent = state.brushSize + 'px';
+  setStatus('Ready — pick a color and paint!');
+})();
+</script>
+</body>
+</html>

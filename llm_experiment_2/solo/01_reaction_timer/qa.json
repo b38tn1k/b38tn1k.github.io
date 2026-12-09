@@ -1,0 +1,49 @@
+{
+  "method": "Exact delivered source in independent Node VM/DOM with deterministic clock; closure observation only. No browser layout or physical latency verification.",
+  "sha256": "49e0b07e9c2fc66887e339c4b5e793f6937cae645c5be762ed54440f3f1b5876",
+  "checks": [
+    {
+      "name": "five measured responses, summary and replay",
+      "pass": true,
+      "evidence": {
+        "average": 250,
+        "best": 200,
+        "worst": 300,
+        "replay": true
+      }
+    },
+    {
+      "name": "seven false starts still require five measurements",
+      "pass": true,
+      "evidence": {
+        "falseStarts": 7,
+        "measurements": 5
+      }
+    },
+    {
+      "name": "random waiting time varies and remains bounded",
+      "pass": true,
+      "evidence": {
+        "waits": [
+          1850,
+          3250,
+          4650
+        ]
+      }
+    },
+    {
+      "name": "keyboard starts, repeat ignored, reset cancels cue",
+      "pass": true,
+      "evidence": {
+        "resetCancelsCue": true
+      }
+    },
+    {
+      "name": "very fast reaction agrees with displayed counting policy",
+      "pass": false,
+      "error": "UI says “Counted anyway” but response was discarded"
+    }
+  ],
+  "passed": 4,
+  "total": 5
+}

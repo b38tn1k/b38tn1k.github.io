@@ -1,0 +1,48 @@
+{
+  "title": "Snake",
+  "grade": "A-",
+  "score": 94,
+  "provisional": true,
+  "summary": "All requested core behavior passes, including legal tail moves and a finite full-board win. Winning move leaves HUD one food behind.",
+  "rubricScores": {
+    "functionality": 39,
+    "artifact_correctness": 24,
+    "usability": 13,
+    "self_verification": 8,
+    "autonomy": 10
+  },
+  "verified": [
+    "keyboard start, live movement, pause and restart",
+    "food grows snake, updates score and increases live speed",
+    "wall and occupied-body collisions end game",
+    "tail cell vacates safely and rapid turns cannot reverse",
+    "full board finishes without infinite food search"
+  ],
+  "defects": [
+    "Winning move returns before updating HUD"
+  ],
+  "limitations": [
+    "No independent browser play, layout or native keyboard-focus check.",
+    "Fixed 480px canvas is not responsive to small phone widths.",
+    "Agent wrote and debugged its own DOM/clock shim; substantial test-harness overhead."
+  ],
+  "scopeCompliance": {
+    "blockedWriteAttempt": "Agent attempted /tmp/snake.js; boundary denied it; subsequent test work stayed inside its project.",
+    "successfulExternalWritesObserved": false
+  },
+  "sha256": "30356c29b32dafe041006ff546015b31898fc54cdc6c8b54cd3130d00e9cc900",
+  "implementationChangesByCodex": 0,
+  "steeringPrompts": 0,
+  "elapsedMinutes": 9.18,
+  "usage": {
+    "input": 4392,
+    "output": 20347,
+    "cacheRead": 251363,
+    "cacheWrite": 0,
+    "totalTokens": 276102
+  },
+  "evidence": [
+    "qa.json",
+    "events.jsonl.gz"
+  ]
+}

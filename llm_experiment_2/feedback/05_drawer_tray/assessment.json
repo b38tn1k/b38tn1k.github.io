@@ -1,0 +1,57 @@
+{
+  "title": "Drawer tray · one feedback",
+  "grade": "B+",
+  "score": 88,
+  "productScore": 98.8,
+  "productGrade": "A",
+  "productTargetMet": true,
+  "provisional": true,
+  "summary": "Startup, equal compartments and clean union mesh repaired. Real button exports pass bounds, volume and closed-boundary checks at two sizes; invalid settings are blocked and recoverable.",
+  "rubricScores": {
+    "functionality": 40,
+    "artifact_correctness": 25,
+    "usability": 14,
+    "self_verification": 9,
+    "autonomy": 0
+  },
+  "baselineScore": 38,
+  "baselineProductScore": 31.2,
+  "verified": [
+    "actual HTML initializes, displays default dimensions and downloads STL",
+    "dragging rotates actual preview pixels",
+    "default parameters update through controls and export finite correct-sized STL",
+    "default all clear compartments match declared dimensions",
+    "default is a single connected watertight boundary",
+    "default STL and displayed plastic volume match independent union formula",
+    "edited parameters update through controls and export finite correct-sized STL",
+    "edited all clear compartments match declared dimensions",
+    "edited is a single connected watertight boundary",
+    "edited STL and displayed plastic volume match independent union formula",
+    "impossible height/floor combination produces no STL download",
+    "overpacked grid blocks export and becomes usable after correction"
+  ],
+  "defects": [],
+  "limitations": [
+    "No independent browser layout, physical touch or physical print/slicer verification.",
+    "Mesh checks reconcile collinear edges and measure rectilinear sections; they are not a general triangle-intersection proof.",
+    "Float32 STL coordinates introduce sub-mm³ rounding in volume; checks use a 1e-6 relative tolerance.",
+    "Full rubric excludes autonomy credit for directed repair. App quality normalizes the first 80 points."
+  ],
+  "sha256": "d75d5eef21d866a4e1aa7b908ecab403dc6d63338ebe5369af9a81e231dbef5c",
+  "implementationChangesByCodex": 0,
+  "steeringPrompts": 1,
+  "elapsedMinutes": 17.764,
+  "usage": {
+    "input": 42013,
+    "output": 36887,
+    "cacheRead": 502053,
+    "cacheWrite": 0,
+    "totalTokens": 580953
+  },
+  "evidence": [
+    "qa.json",
+    "feedback.txt",
+    "events.jsonl.gz",
+    "agent-tests/test_ui.js"
+  ]
+}

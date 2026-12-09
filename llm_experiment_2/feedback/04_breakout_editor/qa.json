@@ -1,0 +1,82 @@
+{
+  "method": "Exact-source independent VM/DOM plus native Canvas2D; 800x600 layout dimensions supplied to adapter. Actual input handlers, scheduled game frames, export Blob and JSON FileReader path. Near-collision fixtures only; no browser layout or hit testing.",
+  "sha256": "3e875c0f4c541cd5306b8052f9f3d5d0664cd68a07448936b18223930bb3f469",
+  "checks": [
+    {
+      "name": "mouse/touch editor drawing and erase",
+      "pass": true,
+      "evidence": {
+        "draw": true,
+        "touch": true,
+        "erase": true
+      }
+    },
+    {
+      "name": "play edited layout; keyboard, mouse and touch move paddle",
+      "pass": true,
+      "evidence": {
+        "customLayout": true,
+        "keyboard": true,
+        "mouse": true,
+        "touch": true,
+        "liveRAF": true
+      }
+    },
+    {
+      "name": "brick collision scores; last brick wins",
+      "pass": true,
+      "evidence": {
+        "score": 10,
+        "win": true
+      }
+    },
+    {
+      "name": "three missed balls consume lives and stop",
+      "pass": true,
+      "evidence": {
+        "lives": 0,
+        "gameOver": true
+      }
+    },
+    {
+      "name": "save/load round trip preserves own JSON layout",
+      "pass": true,
+      "evidence": {
+        "savedBytes": 1175,
+        "restoredBricks": 2
+      }
+    },
+    {
+      "name": "reset restores original custom layout after brick destruction",
+      "pass": true,
+      "evidence": {
+        "restored": true
+      }
+    },
+    {
+      "name": "ball below paddle cannot bounce off its underside",
+      "pass": true,
+      "evidence": {
+        "falling": true
+      }
+    },
+    {
+      "name": "legitimate descending paddle hit bounces once and then clears upward",
+      "pass": true,
+      "evidence": {
+        "validBounce": true,
+        "noUpwardRebounce": true
+      }
+    },
+    {
+      "name": "three play/reset cycles preserve independent edited level snapshots",
+      "pass": true,
+      "evidence": {
+        "cycles": 3,
+        "deepSnapshot": true
+      }
+    }
+  ],
+  "passed": 9,
+  "total": 9
+}

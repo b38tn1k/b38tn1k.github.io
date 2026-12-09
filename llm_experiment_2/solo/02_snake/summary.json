@@ -1,0 +1,27 @@
+{
+  "task": "02_snake",
+  "status": "assessed",
+  "startedUTC": "2026-12-09T00:21:45.479070+00:00",
+  "finishedUTC": "2026-12-09T00:30:56.248673+00:00",
+  "wallMinutes": 9.18,
+  "sha256": "30356c29b32dafe041006ff546015b31898fc54cdc6c8b54cd3130d00e9cc900",
+  "stopReason": "agent_settled",
+  "finalResponse": "Done. The game is delivered as a single self-contained file: **`index.html`** (10 KB, no external resources — works offline via `file://`).\n\n## Features\n- **Controls**: Arrow keys or WASD to move; `P` pause/resume; `R` restart; `Space`/`Enter` start/continue\n- **Food & scoring**: +10 per food, snake grows; best score persisted in `localStorage`\n- **Collisions**: wall hits on all four edges and self-collision end the game (with the correct rule that moving into the cell the tail is vacating from is safe)\n- **Increasing difficulty**: every 5 foods = level up, tick interval shrinks (160 ms → 55 ms floor); HUD shows score, best, level, and speed multiplier\n- **UX**: start/pause/game-over/win overlays, 180°-reversal blocking, direction buffering, frame-rate-independent fixed-timestep loop, subtle checkerboard rendering with a directional-eyed snake head\n\n## Verification (all automated, headless)\nSince there's no browser here, I extracted the script and ran it in a Node `vm` with stubbed DOM/canvas, driving it through the real keydown handler and rAF loop:\n\n- `node --check` — syntax OK\n- `.scratch/test.js` (12 checks) — boot state, start, wall death, restart, pause/resume (verified the snake doesn't move while paused), reversal blocking, random-walk soak run\n- `.scratch/test2.js` (14 checks) — deterministic tests with controlled `Math.random` for food placement: eating/score, self-collision death, tail-safe move survival, level-up + speed increase after 5 foods, best-score persistence, and wall death on all four edges\n\n**Result: 26/26 PASS.** Open `index.html` in any browser to play.",
+  "phase": "solo",
+  "usage": {
+    "input": 4392,
+    "output": 20347,
+    "cacheRead": 251363,
+    "cacheWrite": 0,
+    "totalTokens": 276102
+  },
+  "score": 94,
+  "grade": "A-",
+  "productScore": 95.0,
+  "feedbackPrompts": 0,
+  "toolCalls": 18,
+  "toolResultsMarkedError": 5,
+  "nonzeroBashExits": 5,
+  "maxRecordedPromptTokens": 24310,
+  "productTargetMet": null
+}

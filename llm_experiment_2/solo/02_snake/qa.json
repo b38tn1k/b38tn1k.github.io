@@ -1,0 +1,56 @@
+{
+  "method": "Exact delivered source in independent Node VM/DOM plus native Canvas2D, real key handlers and RAF scheduler; near-edge state fixtures only. No browser layout or physical input test.",
+  "sha256": "30356c29b32dafe041006ff546015b31898fc54cdc6c8b54cd3130d00e9cc900",
+  "checks": [
+    {
+      "name": "keyboard start, live movement, pause and restart",
+      "pass": true,
+      "evidence": {
+        "schedulerMoves": true,
+        "pauseFreezes": true,
+        "restart": true
+      }
+    },
+    {
+      "name": "food grows snake, updates score and increases live speed",
+      "pass": true,
+      "evidence": {
+        "score": 50,
+        "length": 4,
+        "level": 2,
+        "tickMs": 140
+      }
+    },
+    {
+      "name": "wall and occupied-body collisions end game",
+      "pass": true,
+      "evidence": {
+        "wall": true,
+        "body": true
+      }
+    },
+    {
+      "name": "tail cell vacates safely and rapid turns cannot reverse",
+      "pass": true,
+      "evidence": {
+        "tailMoveLegal": true,
+        "reversalBlocked": true
+      }
+    },
+    {
+      "name": "full board finishes without infinite food search",
+      "pass": true,
+      "evidence": {
+        "fullBoard": 576,
+        "finite": true
+      }
+    },
+    {
+      "name": "winning move keeps HUD score current",
+      "pass": false,
+      "error": "Winning move returns before updating HUD"
+    }
+  ],
+  "passed": 5,
+  "total": 6
+}

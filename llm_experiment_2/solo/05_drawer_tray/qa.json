@@ -1,0 +1,387 @@
+{
+  "method": "Exact-source VM/DOM and native Canvas2D for UI; separate DOM-free execution of unmodified geometry functions for diagnostics. STL byte topology includes collinear edge splitting, physical-print certification and general triangle intersections are not provided.",
+  "sha256": "c4ac0c2b7abde40a1f4a377b1e3370318d4b4d682fc2a54d2999391787733376",
+  "checks": [
+    {
+      "name": "delivered UI initializes, displays six compartments, and exports STL",
+      "pass": false,
+      "error": "Cannot read properties of undefined (reading 'addEventListener')"
+    },
+    {
+      "name": "drag changes actual preview pixels",
+      "pass": false,
+      "error": "UI did not initialize"
+    },
+    {
+      "name": "default binary STL encoding has finite triangles and correct outer bounds",
+      "pass": true,
+      "evidence": {
+        "dimensions": [
+          180,
+          120,
+          30
+        ],
+        "triangles": 96
+      }
+    },
+    {
+      "name": "default geometry has equal clear compartments matching requested grid",
+      "pass": false,
+      "error": "Exported clear width 59.333 differs from 57.333"
+    },
+    {
+      "name": "default mesh is a single closed connected boundary",
+      "pass": false,
+      "error": "{\"analysisBudgetExceeded\":false,\"tolerance\":0.0001,\"triangles\":96,\"vertices\":52,\"edgesAfterCollinearSplitting\":148,\"originalEdgesWithInteriorVertices\":32,\"skippedEdges\":0,\"boundaryOrNonmanifoldEdges\":38,\"inconsistentWindingEdges\":0,\"nonmanifoldVertexFans\":0,\"faceComponents\":1,\"closedConnectedBoundary\":false,\"limits\":\"Matches collinear edge subdivisions and local face connectivity; not a general triangle-intersection test or physical-print certification.\"}"
+    },
+    {
+      "name": "default exported solid volume matches independent tray formula",
+      "pass": false,
+      "error": "Triangle signed volume 107702.402 vs union volume 106819.200"
+    },
+    {
+      "name": "edited binary STL encoding has finite triangles and correct outer bounds",
+      "pass": true,
+      "evidence": {
+        "dimensions": [
+          200,
+          150,
+          40
+        ],
+        "triangles": 120
+      }
+    },
+    {
+      "name": "edited geometry has equal clear compartments matching requested grid",
+      "pass": false,
+      "error": "Exported clear width 49.400 differs from 47.000"
+    },
+    {
+      "name": "edited mesh is a single closed connected boundary",
+      "pass": false,
+      "error": "{\"analysisBudgetExceeded\":false,\"tolerance\":0.0001,\"triangles\":120,\"vertices\":68,\"edgesAfterCollinearSplitting\":192,\"originalEdgesWithInteriorVertices\":32,\"skippedEdges\":0,\"boundaryOrNonmanifoldEdges\":50,\"inconsistentWindingEdges\":0,\"nonmanifoldVertexFans\":0,\"faceComponents\":1,\"closedConnectedBoundary\":false,\"limits\":\"Matches collinear edge subdivisions and local face connectivity; not a general triangle-intersection test or physical-print certification.\"}"
+    },
+    {
+      "name": "edited exported solid volume matches independent tray formula",
+      "pass": false,
+      "error": "Triangle signed volume 226787.394 vs union volume 223377.600"
+    },
+    {
+      "name": "invalid height/floor combination blocks UI export",
+      "pass": false,
+      "error": "UI did not initialize"
+    }
+  ],
+  "diagnostics": [
+    {
+      "label": "default",
+      "method": "Unmodified pure functions; not evidence of an operational UI export.",
+      "layout": {
+        "L": 180,
+        "W": 120,
+        "H": 30,
+        "cols": 3,
+        "rows": 2,
+        "wallT": 2,
+        "floorT": 2.4,
+        "compW": 57.333333333333336,
+        "compD": 57,
+        "compH": 27.6,
+        "ok": true,
+        "volumeMM3": 107039.99999999999
+      },
+      "mesh": {
+        "format": "binary",
+        "vertexMatchTolerance": 0.0001,
+        "verticalXPlanes": [
+          0,
+          2,
+          61.3333,
+          63.3333,
+          120.6667,
+          122.6667,
+          178,
+          180
+        ],
+        "verticalYPlanes": [
+          0,
+          2,
+          61,
+          63,
+          118,
+          120
+        ],
+        "zLevels": [
+          0,
+          2.4,
+          30
+        ],
+        "bytes": 4884,
+        "triangles": 96,
+        "uniqueVertices": 52,
+        "bounds": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            180,
+            120,
+            30
+          ],
+          "dimensions": [
+            180,
+            120,
+            30
+          ]
+        },
+        "signedVolume": 107702.4018669128,
+        "absoluteVolume": 107702.4018669128,
+        "surfaceArea": 105323.19986152649,
+        "degenerateTriangles": 0,
+        "nonFiniteTriangles": 0,
+        "normalDisagreements": 0,
+        "missingNormals": 0,
+        "boundaryOrNonmanifoldEdges": 6,
+        "inconsistentWindingEdges": 0,
+        "components": 4,
+        "watertightByMatchingEdges": false
+      },
+      "boundary": {
+        "analysisBudgetExceeded": false,
+        "tolerance": 0.0001,
+        "triangles": 96,
+        "vertices": 52,
+        "edgesAfterCollinearSplitting": 148,
+        "originalEdgesWithInteriorVertices": 32,
+        "skippedEdges": 0,
+        "boundaryOrNonmanifoldEdges": 38,
+        "inconsistentWindingEdges": 0,
+        "nonmanifoldVertexFans": 0,
+        "faceComponents": 1,
+        "closedConnectedBoundary": false,
+        "limits": "Matches collinear edge subdivisions and local face connectivity; not a general triangle-intersection test or physical-print certification."
+      },
+      "sections": {
+        "axes": {
+          "widthAxis": 0,
+          "depthAxis": 1,
+          "heightAxis": 2
+        },
+        "tolerance": 0.0001,
+        "widthPlanes": [
+          0,
+          2,
+          61.3333,
+          63.3333,
+          120.6667,
+          122.6667,
+          178,
+          180
+        ],
+        "depthPlanes": [
+          0,
+          2,
+          61,
+          63,
+          118,
+          120
+        ],
+        "heightLevels": [
+          0,
+          2.4,
+          30
+        ],
+        "width": {
+          "clear": [
+            59.3333,
+            57.333400000000005,
+            55.333299999999994
+          ],
+          "walls": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "depth": {
+          "clear": [
+            59,
+            55
+          ],
+          "walls": [
+            2,
+            2,
+            2
+          ]
+        },
+        "limits": "Axis-aligned rectilinear tray surfaces only; measures clear openings/wall faces, not a general solid-intersection or physical-print test."
+      },
+      "expectedUnionVolume": 106819.19999999995
+    },
+    {
+      "label": "edited",
+      "method": "Unmodified pure functions; not evidence of an operational UI export.",
+      "layout": {
+        "L": 200,
+        "W": 150,
+        "H": 40,
+        "cols": 4,
+        "rows": 3,
+        "wallT": 2.4,
+        "floorT": 3,
+        "compW": 47,
+        "compD": 46.800000000000004,
+        "compH": 37,
+        "ok": true,
+        "volumeMM3": 224656.31999999998
+      },
+      "mesh": {
+        "format": "binary",
+        "vertexMatchTolerance": 0.0001,
+        "verticalXPlanes": [
+          0,
+          2.4,
+          51.8,
+          54.2,
+          101.2,
+          103.6,
+          150.6,
+          153,
+          197.6,
+          200
+        ],
+        "verticalYPlanes": [
+          0,
+          2.4,
+          51.6,
+          54,
+          100.8,
+          103.2,
+          147.6,
+          150
+        ],
+        "zLevels": [
+          0,
+          3,
+          40
+        ],
+        "bytes": 6084,
+        "triangles": 120,
+        "uniqueVertices": 68,
+        "bounds": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            200,
+            150,
+            40
+          ],
+          "dimensions": [
+            200,
+            150,
+            40
+          ]
+        },
+        "signedVolume": 226787.3935168062,
+        "absoluteVolume": 226787.3935168062,
+        "surfaceArea": 185081.91259849537,
+        "degenerateTriangles": 0,
+        "nonFiniteTriangles": 0,
+        "normalDisagreements": 0,
+        "missingNormals": 0,
+        "boundaryOrNonmanifoldEdges": 6,
+        "inconsistentWindingEdges": 0,
+        "components": 6,
+        "watertightByMatchingEdges": false
+      },
+      "boundary": {
+        "analysisBudgetExceeded": false,
+        "tolerance": 0.0001,
+        "triangles": 120,
+        "vertices": 68,
+        "edgesAfterCollinearSplitting": 192,
+        "originalEdgesWithInteriorVertices": 32,
+        "skippedEdges": 0,
+        "boundaryOrNonmanifoldEdges": 50,
+        "inconsistentWindingEdges": 0,
+        "nonmanifoldVertexFans": 0,
+        "faceComponents": 1,
+        "closedConnectedBoundary": false,
+        "limits": "Matches collinear edge subdivisions and local face connectivity; not a general triangle-intersection test or physical-print certification."
+      },
+      "sections": {
+        "axes": {
+          "widthAxis": 0,
+          "depthAxis": 1,
+          "heightAxis": 2
+        },
+        "tolerance": 0.0001,
+        "widthPlanes": [
+          0,
+          2.4,
+          51.800000000000004,
+          54.2,
+          101.2,
+          103.60000000000001,
+          150.6,
+          153,
+          197.60000000000002,
+          200
+        ],
+        "depthPlanes": [
+          0,
+          2.4,
+          51.6,
+          54,
+          100.80000000000001,
+          103.2,
+          147.6,
+          150
+        ],
+        "heightLevels": [
+          0,
+          3,
+          40
+        ],
+        "width": {
+          "clear": [
+            49.400000000000006,
+            47,
+            46.999999999999986,
+            44.60000000000002
+          ],
+          "walls": [
+            2.4,
+            2.3999999999999986,
+            2.4000000000000057,
+            2.4000000000000057,
+            2.3999999999999773
+          ]
+        },
+        "depth": {
+          "clear": [
+            49.2,
+            46.80000000000001,
+            44.39999999999999
+          ],
+          "walls": [
+            2.4,
+            2.3999999999999986,
+            2.3999999999999915,
+            2.4000000000000057
+          ]
+        },
+        "limits": "Axis-aligned rectilinear tray surfaces only; measures clear openings/wall faces, not a general solid-intersection or physical-print test."
+      },
+      "expectedUnionVolume": 223377.59999999998
+    }
+  ],
+  "passed": 2,
+  "total": 11
+}

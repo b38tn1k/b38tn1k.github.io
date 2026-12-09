@@ -1,0 +1,45 @@
+{
+  "title": "Pixel Painter",
+  "grade": "B+",
+  "score": 86,
+  "provisional": true,
+  "summary": "Painting, mouse/touch paths, normal history, clear and real PNG export pass. Resize Undo loses dimensions; 1px brush is a soft nine-pixel dot.",
+  "rubricScores": {
+    "functionality": 34,
+    "artifact_correctness": 22,
+    "usability": 12,
+    "self_verification": 8,
+    "autonomy": 10
+  },
+  "verified": [
+    "palette brush, eraser, undo and redo change actual pixels",
+    "touch drag interpolates stroke, clear and undo preserve pixels",
+    "new stroke after undo invalidates redo",
+    "edited dimensions produce valid PNG with painted content"
+  ],
+  "defects": [
+    "Resize Undo leaves the canvas at its new width",
+    "1px brush affects 9 pixels (8 partially transparent)"
+  ],
+  "limitations": [
+    "No independent browser layout, physical touch, pointer capture or hit testing.",
+    "PNG exports are automatically enlarged rather than at native pixel dimensions; not explicitly forbidden by the brief.",
+    "Agent self-test emulates Canvas pixels and PNG calls; independent assessment uses real Canvas2D and decodes PNG bytes.",
+    "The model deleted its .verify.js harness after testing; its creation and outputs remain in the transcript."
+  ],
+  "sha256": "4325be6e92a0227dd1a157a650590c2e41a1ebedbbf6eaabb93b34fffaf5e9a4",
+  "implementationChangesByCodex": 0,
+  "steeringPrompts": 0,
+  "elapsedMinutes": 10.362,
+  "usage": {
+    "input": 5226,
+    "output": 22966,
+    "cacheRead": 257199,
+    "cacheWrite": 0,
+    "totalTokens": 285391
+  },
+  "evidence": [
+    "qa.json",
+    "events.jsonl.gz"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "title": "Breakout editor",
+  "grade": "B",
+  "score": 84,
+  "provisional": true,
+  "summary": "Editor, controls, score/lives, win/loss and JSON round trip work. Reset loses destroyed bricks; paddle can bounce a ball from below.",
+  "rubricScores": {
+    "functionality": 32,
+    "artifact_correctness": 23,
+    "usability": 12,
+    "self_verification": 7,
+    "autonomy": 10
+  },
+  "verified": [
+    "mouse/touch editor drawing and erase",
+    "play edited layout; keyboard, mouse and touch move paddle",
+    "brick collision scores; last brick wins",
+    "three missed balls consume lives and stop",
+    "save/load round trip preserves own JSON layout"
+  ],
+  "defects": [
+    "Reset keeps the depleted board instead of restoring the edited layout",
+    "Paddle collision bounces a ball already below its bottom edge"
+  ],
+  "limitations": [
+    "No independent browser layout, keyboard-focus, touch or hit testing.",
+    "Keyboard movement occurs on keydown/repeat rather than continuous held-key state; physical responsiveness is unverified.",
+    "JSON import trusts grid and brick structure; its normal own-export round trip passes, but robust malformed-shape validation is absent."
+  ],
+  "sha256": "3ce30a551ed8f6cb7c4fe8a3e2f42943dcb64ecfae073949aa442a43e1e4eaed",
+  "implementationChangesByCodex": 0,
+  "steeringPrompts": 0,
+  "elapsedMinutes": 6.233,
+  "usage": {
+    "input": 4620,
+    "output": 13597,
+    "cacheRead": 178139,
+    "cacheWrite": 0,
+    "totalTokens": 196356
+  },
+  "evidence": [
+    "qa.json",
+    "events.jsonl.gz",
+    "test_harness.js"
+  ]
+}

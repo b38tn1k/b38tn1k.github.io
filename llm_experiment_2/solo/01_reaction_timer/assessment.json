@@ -1,0 +1,43 @@
+{
+  "title": "Reaction timer",
+  "grade": "A-",
+  "score": 93,
+  "provisional": true,
+  "summary": "Five-trial flow, retries, summary and replay pass. Very-fast response warning claims to count a discarded result.",
+  "rubricScores": {
+    "functionality": 38,
+    "artifact_correctness": 24,
+    "usability": 13,
+    "self_verification": 8,
+    "autonomy": 10
+  },
+  "verified": [
+    "five measured responses, summary and replay",
+    "seven false starts still require five measurements",
+    "random waiting time varies and remains bounded",
+    "keyboard starts, repeat ignored, reset cancels cue"
+  ],
+  "defects": [
+    "UI says “Counted anyway” but response was discarded"
+  ],
+  "limitations": [
+    "No independent browser layout, mobile hit testing or real reaction latency check.",
+    "Agent self-test used a custom DOM/clock shim and needed several corrections."
+  ],
+  "sha256": "49e0b07e9c2fc66887e339c4b5e793f6937cae645c5be762ed54440f3f1b5876",
+  "implementationChangesByCodex": 0,
+  "steeringPrompts": 0,
+  "elapsedMinutes": 6.993,
+  "usage": {
+    "input": 4654,
+    "output": 15351,
+    "cacheRead": 214183,
+    "cacheWrite": 0,
+    "totalTokens": 234188
+  },
+  "evidence": [
+    "qa.json",
+    "events.jsonl.gz",
+    "agent-tests/test.js"
+  ]
+}

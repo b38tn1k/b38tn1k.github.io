@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Breakout Level Editor</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --success: #3fb950;
+      --danger: #f85149;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    #header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      background: var(--panel);
+      border-bottom: 1px solid #30363d;
+      flex-shrink: 0;
+    }
+
+    #header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    #stats {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1rem;
+    }
+
+    #stats span {
+      font-weight: 500;
+    }
+
+    #stats .label {
+      color: var(--muted);
+      margin-right: 0.5rem;
+    }
+
+    #toolbar {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: var(--panel);
+      border-bottom: 1px solid #30363d;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    button {
+      padding: 0.5rem 1rem;
+      background: #21262d;
+      color: var(--fg);
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #30363d;
+      border-color: #8b949e;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: #2ea043;
+    }
+
+    button.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    button.danger:hover {
+      background: #da3633;
+    }
+
+    #gameCanvas {
+      flex: 1;
+      display: block;
+      background: var(--bg);
+      cursor: crosshair;
+      image-rendering: pixelated;
+    }
+
+    #editorPanel {
+      display: none;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: var(--panel);
+      border-bottom: 1px solid #30363d;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    #editorPanel.visible {
+      display: flex;
+    }
+
+    #colorPicker {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    #colorPicker label {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border: 2px solid #30363d;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .color-swatch.active {
+      border-color: var(--fg);
+      transform: scale(1.1);
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    #instructions {
+      position: absolute;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(22, 27, 34, 0.95);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      font-size: 0.875rem;
+      color: var(--muted);
+      text-align: center;
+      max-width: 90%;
+    }
+
+    @media (max-width: 768px) {
+      #header {
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+      }
+
+      #toolbar {
+        justify-content: center;
+      }
+
+      button {
+        font-size: 0.813rem;
+        padding: 0.45rem 0.875rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="header">
+      <h1>Breakout Level Editor</h1>
+      <div id="stats">
+        <span><span class="label">Score:</span><span id="score">0</span></span>
+        <span><span class="label">Lives:</span><span id="lives">3</span></span>
+        <span><span class="label">Bricks:</span><span id="brickCount">0</span></span>
+      </div>
+    </div>
+
+    <div id="toolbar">
+      <button id="btnDraw" class="active">Draw</button>
+      <button id="btnErase">Erase</button>
+      <button id="btnPlay" class="primary">Play</button>
+      <button id="btnReset">Reset Game</button>
+      <button id="btnClear">Clear Level</button>
+      <button id="btnSave">Save</button>
+      <button id="btnLoad">Load</button>
+      <input type="file" id="fileInput" accept=".json">
+    </div>
+
+    <div id="editorPanel" class="visible">
+      <div id="colorPicker">
+        <label>Color:</label>
+      </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="instructions">
+      Click/tap to draw bricks. Use arrows or A/D to move paddle. Press Play to start the game.
+    </div>
+  </div>
+
+  <script>
+    // Game state
+    const state = {
+      mode: 'editor', // 'editor' or 'play'
+      score: 0,
+      lives: 3,
+      bricks: [], // 2D array
+      paddle: { x: 0, y: 0, width: 100, height: 12, dx: 8 },
+      ball: { x: 0, y: 0, dx: 4, dy: -4, radius: 8 },
+      running: false,
+      bricksAtStart: 0,
+      levelSnapshot: null,
+      gridCols: 0,
+      gridRows: 0,
+      brickWidth: 0,
+      brickHeight: 0,
+      colors: [
+        '#ff6b6b', '#4ecdc4', '#45b7d1', '#f7b731',
+        '#5f27cd', '#341f97', '#222f3e', '#ee5253'
+      ],
+      selectedColor: '#ff6b6b',
+      isDrawing: false,
+      drawMode: 'draw' // 'draw' or 'erase'
+    };
+
+    // Canvas setup
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // UI elements
+    const scoreEl = document.getElementById('score');
+    const livesEl = document.getElementById('lives');
+    const brickCountEl = document.getElementById('brickCount');
+    const btnDraw = document.getElementById('btnDraw');
+    const btnErase = document.getElementById('btnErase');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnReset = document.getElementById('btnReset');
+    const btnClear = document.getElementById('btnClear');
+    const btnSave = document.getElementById('btnSave');
+    const btnLoad = document.getElementById('btnLoad');
+    const fileInput = document.getElementById('fileInput');
+    const editorPanel = document.getElementById('editorPanel');
+    const colorPicker = document.getElementById('colorPicker');
+    const instructions = document.getElementById('instructions');
+
+    // Initialize color picker
+    state.colors.forEach(color => {
+      const swatch = document.createElement('div');
+      swatch.className = 'color-swatch';
+      swatch.style.background = color;
+      if (color === state.selectedColor) {
+        swatch.classList.add('active');
+      }
+      swatch.addEventListener('click', () => {
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+        swatch.classList.add('active');
+        state.selectedColor = color;
+      });
+      colorPicker.appendChild(swatch);
+    });
+
+    // Resize canvas
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      initGrid();
+    }
+
+    // Initialize grid
+    function initGrid() {
+      state.gridCols = 10;
+      state.gridRows = 8;
+      state.brickWidth = canvas.width / state.gridCols;
+      state.brickHeight = canvas.height / (state.gridRows + 4); // Leave space for paddle
+
+      if (state.bricks.length === 0) {
+        state.bricks = Array(state.gridRows).fill(null).map(() => 
+          Array(state.gridCols).fill(null)
+        );
+      }
+
+      // Reset paddle position
+      state.paddle.x = (canvas.width - state.paddle.width) / 2;
+      state.paddle.y = canvas.height - state.paddle.height - 20;
+    }
+
+    // Update stats
+    function updateStats() {
+      scoreEl.textContent = state.score;
+      livesEl.textContent = state.lives;
+      let count = 0;
+      state.bricks.forEach(row => row.forEach(brick => {
+        if (brick !== null) count++;
+      }));
+      brickCountEl.textContent = count;
+    }
+
+    // Draw game
+    function draw() {
+      ctx.fillStyle = '#0d1117';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw bricks
+      for (let row = 0; row < state.gridRows; row++) {
+        for (let col = 0; col < state.gridCols; col++) {
+          const brick = state.bricks[row][col];
+          if (brick !== null) {
+            const x = col * state.brickWidth;
+            const y = row * state.brickHeight;
+            ctx.fillStyle = brick.color;
+            ctx.fillRect(x + 1, y + 1, state.brickWidth - 2, state.brickHeight - 2);
+          }
+        }
+      }
+
+      if (state.mode === 'play') {
+        // Draw paddle
+        ctx.fillStyle = '#58a6ff';
+        ctx.fillRect(state.paddle.x, state.paddle.y, state.paddle.width, state.paddle.height);
+
+        // Draw ball
+        ctx.fillStyle = '#e6edf3';
+        ctx.beginPath();
+        ctx.arc(state.ball.x, state.ball.y, state.ball.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw grid lines in editor mode
+      if (state.mode === 'editor') {
+        ctx.strokeStyle = '#21262d';
+        ctx.lineWidth = 1;
+        for (let row = 0; row <= state.gridRows; row++) {
+          const y = row * state.brickHeight;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+        for (let col = 0; col <= state.gridCols; col++) {
+          const x = col * state.brickWidth;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, state.gridRows * state.brickHeight);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Game loop
+    function gameLoop() {
+      if (state.mode === 'play' && state.running) {
+        update();
+      }
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Update game state
+    function update() {
+      // Move ball
+      state.ball.x += state.ball.dx;
+      state.ball.y += state.ball.dy;
+
+      // Ball collision with walls
+      if (state.ball.x - state.ball.radius < 0 || state.ball.x + state.ball.radius > canvas.width) {
+        state.ball.dx *= -1;
+      }
+      if (state.ball.y - state.ball.radius < 0) {
+        state.ball.dy *= -1;
+      }
+
+      // Ball collision with paddle.
+      // Only bounce if the ball is moving downward and its center is still at or
+      // above the paddle's bottom edge, so a missed ball is never rescued from
+      // underneath the paddle.
+      if (
+        state.ball.dy > 0 &&
+        state.ball.y + state.ball.radius >= state.paddle.y &&
+        state.ball.y < state.paddle.y + state.paddle.height &&
+        state.ball.x > state.paddle.x &&
+        state.ball.x < state.paddle.x + state.paddle.width
+      ) {
+        state.ball.dy *= -1;
+        // Add some spin based on where it hits the paddle
+        const hitPos = (state.ball.x - state.paddle.x) / state.paddle.width;
+        state.ball.dx = 8 * (hitPos - 0.5);
+      }
+
+      // Ball collision with bricks
+      for (let row = 0; row < state.gridRows; row++) {
+        for (let col = 0; col < state.gridCols; col++) {
+          if (state.bricks[row][col] !== null) {
+            const brickX = col * state.brickWidth;
+            const brickY = row * state.brickHeight;
+            
+            if (
+              state.ball.x + state.ball.radius > brickX &&
+              state.ball.x - state.ball.radius < brickX + state.brickWidth &&
+              state.ball.y + state.ball.radius > brickY &&
+              state.ball.y - state.ball.radius < brickY + state.brickHeight
+            ) {
+              state.bricks[row][col] = null;
+              state.ball.dy *= -1;
+              state.score += 10;
+              updateStats();
+            }
+          }
+        }
+      }
+
+      // Ball falls below paddle
+      if (state.ball.y - state.ball.radius > canvas.height) {
+        state.lives--;
+        updateStats();
+        if (state.lives === 0) {
+          state.running = false;
+          instructions.textContent = 'Game Over! Click Reset to play again.';
+          instructions.style.display = 'block';
+        } else {
+          resetBall();
+        }
+      }
+
+      // Check win condition (only if the level started with bricks)
+      let bricksRemaining = 0;
+      state.bricks.forEach(row => row.forEach(brick => {
+        if (brick !== null) bricksRemaining++;
+      }));
+      if (bricksRemaining === 0 && state.bricksAtStart > 0) {
+        state.running = false;
+        instructions.textContent = 'You Win! Click Reset to play again.';
+        instructions.style.display = 'block';
+      }
+    }
+
+    // Reset ball position
+    function resetBall() {
+      state.ball.x = canvas.width / 2;
+      state.ball.y = state.paddle.y - 30;
+      state.ball.dx = 4;
+      state.ball.dy = -4;
+    }
+
+    // Get grid position from mouse/touch
+    function getGridPos(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const col = Math.floor(x / state.brickWidth);
+      const row = Math.floor(y / state.brickHeight);
+      return { row, col, valid: row >= 0 && row < state.gridRows && col >= 0 && col < state.gridCols };
+    }
+
+    // Handle drawing
+    function deepCopyBricks(bricks) {
+      return bricks.map(row => row.map(b => (b === null ? null : { color: b.color })));
+    }
+
+    function drawBrick(clientX, clientY) {
+      if (state.mode !== 'editor') return;
+      const pos = getGridPos(clientX, clientY);
+      if (pos.valid) {
+        if (state.drawMode === 'draw') {
+          state.bricks[pos.row][pos.col] = { color: state.selectedColor };
+        } else {
+          state.bricks[pos.row][pos.col] = null;
+        }
+        // Keep the restart snapshot in sync with the latest edited layout.
+        state.levelSnapshot = deepCopyBricks(state.bricks);
+        updateStats();
+      }
+    }
+
+    // Mouse/touch events
+    canvas.addEventListener('mousedown', (e) => {
+      if (state.mode === 'editor') {
+        state.isDrawing = true;
+        drawBrick(e.clientX, e.clientY);
+      }
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (state.isDrawing && state.mode === 'editor') {
+        drawBrick(e.clientX, e.clientY);
+      }
+      if (state.mode === 'play' && state.running) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        state.paddle.x = Math.max(0, Math.min(x - state.paddle.width / 2, canvas.width - state.paddle.width));
+      }
+    });
+
+    canvas.addEventListener('mouseup', () => {
+      state.isDrawing = false;
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      if (state.mode === 'editor') {
+        state.isDrawing = true;
+        drawBrick(touch.clientX, touch.clientY);
+      }
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      if (state.isDrawing && state.mode === 'editor') {
+        drawBrick(touch.clientX, touch.clientY);
+      }
+      if (state.mode === 'play' && state.running) {
+        const rect = canvas.getBoundingClientRect();
+        const x = touch.clientX - rect.left;
+        state.paddle.x = Math.max(0, Math.min(x - state.paddle.width / 2, canvas.width - state.paddle.width));
+      }
+    });
+
+    canvas.addEventListener('touchend', () => {
+      state.isDrawing = false;
+    });
+
+    // Keyboard controls
+    document.addEventListener('keydown', (e) => {
+      if (state.mode === 'play' && state.running) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          state.paddle.x = Math.max(0, state.paddle.x - state.paddle.dx);
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          state.paddle.x = Math.min(canvas.width - state.paddle.width, state.paddle.x + state.paddle.dx);
+        }
+      }
+    });
+
+    // Button handlers
+    btnDraw.addEventListener('click', () => {
+      state.drawMode = 'draw';
+      btnDraw.classList.add('active');
+      btnErase.classList.remove('active');
+    });
+
+    btnErase.addEventListener('click', () => {
+      state.drawMode = 'erase';
+      btnErase.classList.add('active');
+      btnDraw.classList.remove('active');
+    });
+
+    btnPlay.addEventListener('click', () => {
+      if (state.mode === 'editor') {
+        // Switch to play mode
+        let count = 0;
+        state.bricks.forEach(row => row.forEach(b => { if (b !== null) count++; }));
+        state.bricksAtStart = count;
+        // Snapshot the level so Reset can restore the edited layout.
+        state.levelSnapshot = deepCopyBricks(state.bricks);
+        state.mode = 'play';
+        state.running = true;
+        editorPanel.classList.remove('visible');
+        instructions.textContent = 'Use arrows or A/D or mouse/touch to move paddle!';
+        instructions.style.display = 'block';
+        setTimeout(() => instructions.style.display = 'none', 3000);
+        resetBall();
+      }
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.mode = 'editor';
+      state.running = false;
+      state.score = 0;
+      state.lives = 3;
+      // Restore the edited layout so the same level can be replayed.
+      if (state.levelSnapshot) {
+        state.bricks = deepCopyBricks(state.levelSnapshot);
+      }
+      editorPanel.classList.add('visible');
+      instructions.textContent = 'Click/tap to draw bricks. Use arrows or A/D to move paddle. Press Play to start the game.';
+      instructions.style.display = 'block';
+      updateStats();
+    });
+
+    btnClear.addEventListener('click', () => {
+      if (confirm('Clear all bricks?')) {
+        state.bricks = Array(state.gridRows).fill(null).map(() => 
+          Array(state.gridCols).fill(null)
+        );
+        state.levelSnapshot = deepCopyBricks(state.bricks);
+        updateStats();
+      }
+    });
+
+    btnSave.addEventListener('click', () => {
+      const data = {
+        bricks: state.bricks,
+        gridCols: state.gridCols,
+        gridRows: state.gridRows
+      };
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'breakout-level.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    btnLoad.addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const data = JSON.parse(event.target.result);
+          if (data.bricks && data.gridCols && data.gridRows) {
+            state.bricks = data.bricks;
+            state.gridCols = data.gridCols;
+            state.gridRows = data.gridRows;
+            initGrid();
+            state.levelSnapshot = deepCopyBricks(state.bricks);
+            updateStats();
+          } else {
+            alert('Invalid level file format.');
+          }
+        } catch (err) {
+          alert('Error loading level file: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      fileInput.value = '';
+    });
+
+    // Initialize
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    updateStats();
+    gameLoop();
+  </script>
+</body>
+</html>

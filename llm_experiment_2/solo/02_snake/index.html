@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --grid: #16213c;
+    --snake: #22c55e;
+    --snake-head: #4ade80;
+    --food: #ef4444;
+    --text: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    gap: 12px;
+    user-select: none;
+  }
+  h1 { font-size: 28px; letter-spacing: 2px; }
+  #hud {
+    display: flex;
+    gap: 24px;
+    font-size: 16px;
+    background: var(--panel);
+    padding: 8px 20px;
+    border-radius: 8px;
+  }
+  #hud b { color: var(--snake-head); }
+  #wrap { position: relative; }
+  canvas {
+    background: var(--grid);
+    border: 2px solid #334155;
+    border-radius: 6px;
+    display: block;
+  }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.82);
+    border-radius: 6px;
+    text-align: center;
+  }
+  #overlay.hidden { display: none; }
+  #overlay h2 { font-size: 32px; }
+  #overlay p { font-size: 15px; color: #94a3b8; max-width: 320px; line-height: 1.5; }
+  #overlay .big { color: var(--snake-head); }
+  kbd {
+    background: #334155;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  #help { font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+  <h1>SNAKE</h1>
+  <div id="hud">
+    <span>Score: <b id="score">0</b></span>
+    <span>Best: <b id="best">0</b></span>
+    <span>Level: <b id="level">1</b></span>
+    <span>Speed: <b id="speed">1.0x</b></span>
+  </div>
+  <div id="wrap">
+    <canvas id="game" width="480" height="480"></canvas>
+    <div id="overlay">
+      <h2 id="ovTitle">SNAKE</h2>
+      <p id="ovText">
+        Eat food to grow. Don't hit the walls or yourself.<br><br>
+        <kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move<br>
+        <kbd>P</kbd> pause &middot; <kbd>R</kbd> restart
+      </p>
+      <p class="big" id="ovPrompt">Press any arrow key or SPACE to start</p>
+    </div>
+  </div>
+  <div id="help">Arrows / WASD move &middot; P pause &middot; R restart</div>
+
+<script>
+"use strict";
+
+// ---------- Config ----------
+const COLS = 24;
+const ROWS = 24;
+const CELL = 20;                       // px per cell (canvas is 480x480)
+const BASE_TICK_MS = 160;              // starting delay between moves
+const MIN_TICK_MS = 55;                // fastest allowed
+const SPEEDUP_PER_FOOD = 4;            // ms shaved per food eaten
+const LEVEL_EVERY = 5;                 // foods per level
+
+// ---------- State ----------
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreEl = document.getElementById("score");
+const bestEl = document.getElementById("best");
+const levelEl = document.getElementById("level");
+const speedEl = document.getElementById("speed");
+const overlay = document.getElementById("overlay");
+const ovTitle = document.getElementById("ovTitle");
+const ovText = document.getElementById("ovText");
+const ovPrompt = document.getElementById("ovPrompt");
+
+const STATE = { READY: "ready", RUNNING: "running", PAUSED: "paused", GAMEOVER: "gameover" };
+
+let snake, dir, nextDir, food, score, best, level, tickMs, state;
+let lastTime = 0, accumulator = 0;
+
+function loadBest() {
+  try { return parseInt(localStorage.getItem("snakeBest"), 10) || 0; }
+  catch (e) { return 0; }
+}
+function saveBest(v) {
+  try { localStorage.setItem("snakeBest", String(v)); } catch (e) { /* offline ok */ }
+}
+
+function reset() {
+  const cx = Math.floor(COLS / 2), cy = Math.floor(ROWS / 2);
+  snake = [ {x: cx - 1, y: cy}, {x: cx - 2, y: cy}, {x: cx - 3, y: cy} ];
+  dir = {x: 1, y: 0};
+  nextDir = {x: 1, y: 0};
+  score = 0;
+  level = 1;
+  tickMs = BASE_TICK_MS;
+  food = spawnFood();
+  accumulator = 0;
+  updateHud();
+}
+
+function spawnFood() {
+  // Collect free cells; guaranteed non-empty during normal play.
+  const free = [];
+  const occupied = new Set(snake.map(s => s.x + "," + s.y));
+  for (let y = 0; y < ROWS; y++)
+    for (let x = 0; x < COLS; x++)
+      if (!occupied.has(x + "," + y)) free.push({x, y});
+  if (free.length === 0) return null; // win condition (board full)
+  return free[Math.floor(Math.random() * free.length)];
+}
+
+// ---------- Game logic ----------
+function step() {
+  dir = nextDir;
+  const head = snake[0];
+  const nx = head.x + dir.x;
+  const ny = head.y + dir.y;
+
+  // Wall collision
+  if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return gameOver();
+
+  const eats = food && nx === food.x && ny === food.y;
+
+  // Self collision. If not eating, the tail moves away this tick, so the
+  // current tail cell is safe to move into.
+  const checkLen = eats ? snake.length : snake.length - 1;
+  for (let i = 0; i < checkLen; i++) {
+    if (snake[i].x === nx && snake[i].y === ny) return gameOver();
+  }
+
+  snake.unshift({x: nx, y: ny});
+
+  if (eats) {
+    score += 10;
+    if (score % (LEVEL_EVERY * 10) === 0) {
+      level++;
+      tickMs = Math.max(MIN_TICK_MS, BASE_TICK_MS - (level - 1) * SPEEDUP_PER_FOOD * LEVEL_EVERY);
+    }
+    if (score > best) { best = score; saveBest(best); }
+    food = spawnFood();
+    if (!food) return win(); // board completely full
+  } else {
+    snake.pop();
+  }
+  updateHud();
+}
+
+function gameOver() {
+  state = STATE.GAMEOVER;
+  ovTitle.textContent = "GAME OVER";
+  ovText.innerHTML = "Score: <b>" + score + "</b> &middot; Best: <b>" + best + "</b><br>Level reached: " + level;
+  ovPrompt.textContent = "Press R or SPACE to play again";
+  overlay.classList.remove("hidden");
+  draw();
+}
+
+function win() {
+  state = STATE.GAMEOVER;
+  ovTitle.textContent = "YOU WIN!";
+  ovText.innerHTML = "You filled the entire board!<br>Score: <b>" + score + "</b>";
+  ovPrompt.textContent = "Press R or SPACE to play again";
+  overlay.classList.remove("hidden");
+  draw();
+}
+
+function togglePause() {
+  if (state === STATE.RUNNING) {
+    state = STATE.PAUSED;
+    ovTitle.textContent = "PAUSED";
+    ovText.innerHTML = "Score: <b>" + score + "</b>";
+    ovPrompt.textContent = "Press P or SPACE to resume";
+    overlay.classList.remove("hidden");
+  } else if (state === STATE.PAUSED) {
+    state = STATE.RUNNING;
+    overlay.classList.add("hidden");
+    lastTime = performance.now();
+  }
+}
+
+function startGame() {
+  reset();
+  state = STATE.RUNNING;
+  overlay.classList.add("hidden");
+  lastTime = performance.now();
+}
+
+function updateHud() {
+  scoreEl.textContent = score;
+  bestEl.textContent = best;
+  levelEl.textContent = level;
+  speedEl.textContent = (BASE_TICK_MS / tickMs).toFixed(1) + "x";
+}
+
+// ---------- Rendering ----------
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // subtle checkerboard
+  ctx.fillStyle = "rgba(255,255,255,0.02)";
+  for (let y = 0; y < ROWS; y++)
+    for (let x = 0; x < COLS; x++)
+      if ((x + y) % 2 === 0) ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+
+  // food
+  if (food) {
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--food") || "#ef4444";
+    const fx = food.x * CELL, fy = food.y * CELL;
+    ctx.beginPath();
+    ctx.arc(fx + CELL / 2, fy + CELL / 2, CELL / 2 - 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // snake
+  for (let i = snake.length - 1; i >= 0; i--) {
+    const s = snake[i];
+    ctx.fillStyle = i === 0 ? "#4ade80" : "#22c55e";
+    const pad = i === 0 ? 1 : 2;
+    roundRect(s.x * CELL + pad, s.y * CELL + pad, CELL - pad * 2, CELL - pad * 2, 5);
+  }
+
+  // eyes on head
+  if (snake.length) {
+    const h = snake[0];
+    ctx.fillStyle = "#0f172a";
+    const ex = h.x * CELL + CELL / 2, ey = h.y * CELL + CELL / 2;
+    const ox = dir.x * 4, oy = dir.y * 4;
+    const px = dir.y * 4, py = dir.x * 4; // perpendicular
+    ctx.beginPath(); ctx.arc(ex + ox + px, ey + oy + py, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + ox - px, ey + oy - py, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+  ctx.fill();
+}
+
+// ---------- Main loop ----------
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (state !== STATE.RUNNING) { lastTime = now; return; }
+  const dt = Math.min(now - lastTime, 250); // clamp to avoid spiral of death
+  lastTime = now;
+  accumulator += dt;
+  while (accumulator >= tickMs) {
+    accumulator -= tickMs;
+    step();
+    if (state !== STATE.RUNNING) break;
+  }
+  draw();
+}
+
+// ---------- Input ----------
+const KEY_DIRS = {
+  ArrowUp: {x: 0, y: -1},  KeyW: {x: 0, y: -1},
+  ArrowDown: {x: 0, y: 1}, KeyS: {x: 0, y: 1},
+  ArrowLeft: {x: -1, y: 0}, KeyA: {x: -1, y: 0},
+  ArrowRight: {x: 1, y: 0}, KeyD: {x: 1, y: 0},
+};
+
+document.addEventListener("keydown", function (e) {
+  const d = KEY_DIRS[e.code];
+  if (d) {
+    e.preventDefault();
+    if (state === STATE.READY || state === STATE.GAMEOVER) {
+      // start game moving in pressed direction (unless directly reversed)
+      startGame();
+      if (!(d.x === -dir.x && d.y === -dir.y)) nextDir = d;
+      return;
+    }
+    if (state === STATE.RUNNING) {
+      // block 180° reversals
+      if (!(d.x === -dir.x && d.y === -dir.y)) nextDir = d;
+    }
+    return;
+  }
+  if (e.code === "KeyP") {
+    e.preventDefault();
+    togglePause();
+  } else if (e.code === "KeyR") {
+    e.preventDefault();
+    startGame();
+  } else if (e.code === "Space" || e.code === "Enter") {
+    e.preventDefault();
+    if (state === STATE.PAUSED) togglePause();
+    else if (state === STATE.READY || state === STATE.GAMEOVER) startGame();
+  }
+});
+
+// ---------- Boot ----------
+best = loadBest();
+reset();
+state = STATE.READY;
+draw();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-08T21:05:59.482405-05:00",
+  "name": "Qwen 4 · 35B A3B Q8 · 1M",
+  "solo": {
+    "model": "qwen4:35b-a3b-q8",
+    "wallMinutes": 39.897,
+    "totalUsage": {
+      "input": 23005,
+      "output": 88131,
+      "cacheRead": 1061716,
+      "cacheWrite": 0,
+      "totalTokens": 1172852
+    },
+    "meanScore": 79.0,
+    "attempts": [
+      {
+        "task": "01_reaction_timer",
+        "grade": "A-",
+        "score": 93,
+        "minutes": 6.993,
+        "usage": {
+          "input": 4654,
+          "output": 15351,
+          "cacheRead": 214183,
+          "cacheWrite": 0,
+          "totalTokens": 234188
+        },
+        "maxRecordedPromptTokens": 19563,
+        "toolCalls": 17,
+        "nonzeroBashExits": 1,
+        "steeringPrompts": 0,
+        "codexAppEdits": 0
+      },
+      {
+        "task": "02_snake",
+        "grade": "A-",
+        "score": 94,
+        "minutes": 9.18,
+        "usage": {
+          "input": 4392,
+          "output": 20347,
+          "cacheRead": 251363,
+          "cacheWrite": 0,
+          "totalTokens": 276102
+        },
+        "maxRecordedPromptTokens": 24310,
+        "toolCalls": 18,
+        "nonzeroBashExits": 5,
+        "steeringPrompts": 0,
+        "codexAppEdits": 0
+      },
+      {
+        "task": "03_pixel_painter",
+        "grade": "B+",
+        "score": 86,
+        "minutes": 10.362,
+        "usage": {
+          "input": 5226,
+          "output": 22966,
+          "cacheRead": 257199,
+          "cacheWrite": 0,
+          "totalTokens": 285391
+        },
+        "maxRecordedPromptTokens": 27684,
+        "toolCalls": 15,
+        "nonzeroBashExits": 3,
+        "steeringPrompts": 0,
+        "codexAppEdits": 0
+      },
+      {
+        "task": "04_breakout_editor",
+        "grade": "B",
+        "score": 84,
+        "minutes": 6.233,
+        "usage": {
+          "input": 4620,
+          "output": 13597,
+          "cacheRead": 178139,
+          "cacheWrite": 0,
+          "totalTokens": 196356
+        },
+        "maxRecordedPromptTokens": 17735,
+        "toolCalls": 14,
+        "nonzeroBashExits": 1,
+        "steeringPrompts": 0,
+        "codexAppEdits": 0
+      },
+      {
+        "task": "05_drawer_tray",
+        "grade": "F",
+        "score": 38,
+        "minutes": 7.129,
+        "usage": {
+          "input": 4113,
+          "output": 15870,
+          "cacheRead": 160832,
+          "cacheWrite": 0,
+          "totalTokens": 180815
+        },
+        "maxRecordedPromptTokens": 19388,
+        "toolCalls": 11,
+        "nonzeroBashExits": 2,
+        "steeringPrompts": 0,
+        "codexAppEdits": 0
+      }
+    ],
+    "maxRecordedPromptTokens": 27684,
+    "diskBytes": 18703633
+  },
+  "repair": {
+    "status": "complete",
+    "assessed": 3,
+    "planned": 3,
+    "usage": {
+      "input": 102386,
+      "output": 63084,
+      "cacheRead": 1455393,
+      "cacheWrite": 0,
+      "totalTokens": 1620863
+    },
+    "minutes": 31.104999999999997,
+    "meanScore": 87.3,
+    "meanProductScore": 97.9,
+    "productTargetsMet": 3
+  },
+  "totalUsage": {
+    "input": 125391,
+    "output": 151215,
+    "cacheRead": 2517109,
+    "totalTokens": 2793715
+  },
+  "totalMinutes": 71.002,
+  "builds": [
+    {
+      "task": "01_reaction_timer",
+      "status": "assessed",
+      "startedUTC": "2026-12-09T00:14:45.859852+00:00",
+      "finishedUTC": "2026-12-09T00:21:45.444985+00:00",
+      "wallMinutes": 6.993,
+      "sha256": "49e0b07e9c2fc66887e339c4b5e793f6937cae645c5be762ed54440f3f1b5876",
+      "stopReason": "agent_settled",
+      "finalResponse": "Done. **`index.html`** (15 KB, single file, zero external references — works fully offline; just open it in a browser).\n\n## What's in it\n\n**Game flow**\n- **Idle → random wait (1.5–5 s, amber \"Wait for it…\") → green \"TAP!\"** — timing via `performance.now()`\n- **False-start detection:** tapping/pressing during the wait turns the screen red, voids the trial, and re-rolls the wait\n- **Five trials**, tracked with progress pips; a sub-130 ms reaction is flagged as a non-human anticipation\n- **Results summary:** average / best / slowest / spread stat cards, a per-trial table with a FASTEST badge, a performance rating line, and false-start count — plus \"Play again\" reset\n\n**Polish & UX**\n- Dark gradient theme, color-coded state transitions with pop animations, hover/active button states\n- Input via click/tap *or* <kbd>Space</kbd>; keyboard-focusable stage with visible focus ring, `aria-live` announcements, `aria-label`s\n- Responsive layout (stat grid collapses on mobile), taps ignored during feedback so they can't corrupt a run\n\n## Verification\n\nNo headless browser was available, so I built a DOM shim + virtual-clock harness (`.scratch/test.js`) that executes the page's actual script and simulates play. It checks: initial state, start via Space, false-start detection, min-wait enforcement, reaction recording, pip progress, all five summary stats, FASTEST-tag placement, post-finish input locking, and Play-again reset. **26 assertions × 30 randomized runs: all passed.** JS syntax also validated with Node, and the file confirmed free of any `http`/`src` references.\n\nOne honest caveat: the harness simulates the DOM rather than rendering it, so visual layout is verified by construction, not by pixels — worth a quick eyeball when you open it.",
+      "phase": "solo",
+      "usage": {
+        "input": 4654,
+        "output": 15351,
+        "cacheRead": 214183,
+        "cacheWrite": 0,
+        "totalTokens": 234188
+      },
+      "score": 93,
+      "grade": "A-",
+      "productScore": 93.8,
+      "feedbackPrompts": 0,
+      "toolCalls": 17,
+      "toolResultsMarkedError": 1,
+      "nonzeroBashExits": 1,
+      "maxRecordedPromptTokens": 19563,
+      "productTargetMet": null
+    },
+    {
+      "task": "02_snake",
+      "status": "assessed",
+      "startedUTC": "2026-12-09T00:21:45.479070+00:00",
+      "finishedUTC": "2026-12-09T00:30:56.248673+00:00",
+      "wallMinutes": 9.18,
+      "sha256": "30356c29b32dafe041006ff546015b31898fc54cdc6c8b54cd3130d00e9cc900",
+      "stopReason": "agent_settled",
+      "finalResponse": "Done. The game is delivered as a single self-contained file: **`index.html`** (10 KB, no external resources — works offline via `file://`).\n\n## Features\n- **Controls**: Arrow keys or WASD to move; `P` pause/resume; `R` restart; `Space`/`Enter` start/continue\n- **Food & scoring**: +10 per food, snake grows; best score persisted in `localStorage`\n- **Collisions**: wall hits on all four edges and self-collision end the game (with the correct rule that moving into the cell the tail is vacating from is safe)\n- **Increasing difficulty**: every 5 foods = level up, tick interval shrinks (160 ms → 55 ms floor); HUD shows score, best, level, and speed multiplier\n- **UX**: start/pause/game-over/win overlays, 180°-reversal blocking, direction buffering, frame-rate-independent fixed-timestep loop, subtle checkerboard rendering with a directional-eyed snake head\n\n## Verification (all automated, headless)\nSince there's no browser here, I extracted the script and ran it in a Node `vm` with stubbed DOM/canvas, driving it through the real keydown handler and rAF loop:\n\n- `node --check` — syntax OK\n- `.scratch/test.js` (12 checks) — boot state, start, wall death, restart, pause/resume (verified the snake doesn't move while paused), reversal blocking, random-walk soak run\n- `.scratch/test2.js` (14 checks) — deterministic tests with controlled `Math.random` for food placement: eating/score, self-collision death, tail-safe move survival, level-up + speed increase after 5 foods, best-score persistence, and wall death on all four edges\n\n**Result: 26/26 PASS.** Open `index.html` in any browser to play.",
+      "phase": "solo",
+      "usage": {
+        "input": 4392,
+        "output": 20347,
+        "cacheRead": 251363,
+        "cacheWrite": 0,
+        "totalTokens": 276102
+      },
+      "score": 94,
+      "grade": "A-",
+      "productScore": 95.0,
+      "feedbackPrompts": 0,
+      "toolCalls": 18,
+      "toolResultsMarkedError": 5,
+      "nonzeroBashExits": 5,
+      "maxRecordedPromptTokens": 24310,
+      "productTargetMet": null
+    },
+    {
+      "task": "03_pixel_painter",
+      "status": "assessed",
+      "startedUTC": "2026-12-09T00:30:56.280325+00:00",
+      "finishedUTC": "2026-12-09T00:41:17.991787+00:00",
+      "wallMinutes": 10.362,
+      "sha256": "4325be6e92a0227dd1a157a650590c2e41a1ebedbbf6eaabb93b34fffaf5e9a4",
+      "stopReason": "agent_settled",
+      "finalResponse": "Done. **`index.html`** (18 KB, zero external references — fully offline) is the complete deliverable.\n\n## Features\n- **Editable canvas size** — width/height inputs (4–256, clamped), Apply button, and presets (16×16 → 128×128); resizing keeps existing pixels\n- **Color palette** — 16 swatches (PICO-8 style) + custom color picker\n- **Brush** — round stamp, size slider 1–64px, interpolated strokes (no gaps on fast drags, uses coalesced pointer events)\n- **Eraser** — true transparency via `destination-out`\n- **Undo/redo** — up to 100 snapshots; covers strokes, clear, and resize; keyboard shortcuts Ctrl/Cmd+Z, Ctrl/Cmd+Y (or Shift+Ctrl+Z), plus B/E tool hotkeys\n- **Clear** — undoable\n- **PNG export** — downscaled pixel art exported at up to 32× with nearest-neighbor (crisp, not blurry)\n- **Mouse & touch** — unified Pointer Events with pointer capture, `touch-action: none`, right-click suppressed\n- **Extras** — fit/4×/8×/16× zoom toggle, pixelated rendering, transparent-checkerboard background, responsive layout\n\n## Verification\nNo browser was available in the sandbox, so I built a headless DOM/Canvas stub harness and ran the app's actual script against it — **20/20 checks passed**:\n- Canvas init, palette construction\n- Simulated pointer stroke paints correct pixels at start/mid/end with the selected color\n- Undo/redo (buttons and Ctrl+Z) correctly restore/erase pixel state\n- Eraser removes pixels; palette switching applies new colors; brush-size updates\n- Clear wipes and is undoable; resize preserves (nearest-neighbor scaled) pixels; zoom and PNG export run without errors\n\nTwo initial \"failures\" turned out to be wrong test expectations (the radius-4 eraser legitimately erased the middle of the 8px-wide test line) — the app behavior was correct in both cases. The harness was removed afterward, leaving only the single deliverable file.",
+      "phase": "solo",
+      "usage": {
+        "input": 5226,
+        "output": 22966,
+        "cacheRead": 257199,
+        "cacheWrite": 0,
+        "totalTokens": 285391
+      },
+      "score": 86,
+      "grade": "B+",
+      "productScore": 85.0,
+      "feedbackPrompts": 0,
+      "toolCalls": 15,
+      "toolResultsMarkedError": 3,
+      "nonzeroBashExits": 3,
+      "maxRecordedPromptTokens": 27684,
+      "productTargetMet": null
+    },
+    {
+      "task": "03_pixel_painter",
+      "status": "assessed",
+      "startedUTC": "2026-12-09T01:32:23.010287+00:00",
+      "finishedUTC": "2026-12-09T01:41:15.216889+00:00",
+      "wallMinutes": 8.87,
+      "sha256": "e854f169c905dd9a1db859adb563eadabbac6d8bb6053c5930968601c35d28e8",
+      "stopReason": "agent_settled",
+      "finalResponse": "Both issues repaired and verified. Changes made only in `feedback_round1/03_pixel_painter/index.html` (frozen baseline untouched).\n\n## Fix 1 — Undo/redo now restores canvas dimensions\nHistory entries were bare `ImageData`, so a resize undo could only restore pixels at the *current* size. History now captures `{w, h, data}`:\n- `captureState()` records dimensions + pixels; `applyState()` resizes the backing canvas to the entry's dimensions, restores pixels, syncs the W/H inputs, and re-renders.\n- **Undo** of a 32×32 → 16×8 resize returns the canvas to 32×32 with original pixels; **Redo** returns it to 16×8 with the resized pixels.\n\n## Fix 2 — Crisp pixel brush\nReplaced the antialiased `arc()+fill()` round stamp with a pixel-grid-aligned square `fillRect` stamp (centered offset `floor((size-1)/2)`). A 1px brush now paints exactly one fully-opaque pixel; the eraser is equally crisp. Palette, sizes 1–64, stroke interpolation, touch/mouse, clear, and export are unchanged.\n\n## Verification (37/37 passed, `.verify.js` kept for re-runs)\nExtended the headless harness with a faithful Canvas2D stub (`fillRect`, `destination-out`, center-sampled nearest-neighbor `drawImage` matching browser behavior with smoothing off, and a `toDataURL` that encodes **real pixel content**). Assertions on actual data:\n\n- **1px brush**: exactly 1 pixel painted, exact color/alpha, all 4 neighbors untouched, zero partial-alpha pixels anywhere; 4px brush = solid 4×4 block; eraser removes exactly its block; 1px stroke = exactly 9 crisp pixels on one row\n- **Dimension/history transitions**: 32×32→16×8 resize verified by canvas dimensions *and* scaled pixels; undo restores 32×32 + original pixels + input fields; redo restores 16×8 + scaled pixels; mixed undo/redo chains across the resize boundary; clear-undo preserves current dims\n- **Export content**: decoded the base64 payload — verified declared dims (16×8 → 512×256 at 32×), buffer size, alpha strictly 0/255 (no AA), every 32×32 block matches its source pixel exactly (nearest-neighbor), and specific red/black pixels present at the correct block locations; filename reflects the size\n\nNote: two early \"failures\" were harness inaccuracies, not app bugs — center-sampled downscaling legitimately samples only odd source columns (4 red pixels, not 5), and one export-check helper had a wrong stride; both corrected in the harness.",
+      "phase": "feedback",
+      "usage": {
+        "input": 37474,
+        "output": 17448,
+        "cacheRead": 690323,
+        "cacheWrite": 0,
+        "totalTokens": 745245
+      },
+      "score": 88,
+      "grade": "B+",
+      "productScore": 98.8,
+      "feedbackPrompts": 1,
+      "toolCalls": 16,
+      "toolResultsMarkedError": 4,
+      "nonzeroBashExits": 3,
+      "maxRecordedPromptTokens": 54165,
+      "productTargetMet": true
+    },
+    {
+      "task": "04_breakout_editor",
+      "status": "assessed",
+      "startedUTC": "2026-12-09T00:41:18.027993+00:00",
+      "finishedUTC": "2026-12-09T00:47:31.986384+00:00",
+      "wallMinutes": 6.233,
+      "sha256": "3ce30a551ed8f6cb7c4fe8a3e2f42943dcb64ecfae073949aa442a43e1e4eaed",
+      "stopReason": "agent_settled",
+      "finalResponse": "All 17 tests pass. Done — `index.html` (single self-contained file, no external dependencies, works offline) is in the working directory.\n\n## What was built\n\n**`index.html`** — Breakout with a built-in level editor:\n\n- **Editor mode**: draw/erase bricks on a 10×8 grid with 8 color choices, via mouse (click + drag), touch, or single taps. Drag-painting places multiple bricks in one stroke.\n- **Play mode**: full Breakout — paddle, ball with wall/paddle/brick collisions, paddle-hit spin, score (+10/brick), 3 lives, win and game-over states.\n- **Controls**: keyboard (←/→ or A/D), mouse, or touch for the paddle; all editor tools work with touch.\n- **Save/Load**: exports the level (bricks + grid dims) as a downloadable JSON file and loads it back, with validation and error alerts for malformed files.\n- **Reset** restores editor mode with fresh score/lives (level kept); **Clear** wipes bricks with confirmation.\n\n## Verification\n\nNo browser was available in this environment, so I built `test_harness.js` — a Node DOM-stub harness that runs the actual game script from `index.html` and simulates real input events. It verifies:\n\n1. Initial state · 2. mouse draw · 3. erase mode · 4. drag-draw · 5. touch draw · 6. play start · 7. keyboard paddle · 8. wall bounce · 9. brick destruction + scoring · 10. life loss · 11. game over at 0 lives · 12. win condition · 13. no premature win on empty level · 14. save JSON validity · 15. load restore · 16. corrupt-file handling · 17. grid-bounds click handling\n\nTesting also caught and fixed a real bug: pressing Play with an empty level instantly triggered \"You Win\" — now the win condition requires the level to have started with bricks.\n\nTo play, just open `index.html` in any browser.",
+      "phase": "solo",
+      "usage": {
+        "input": 4620,
+        "output": 13597,
+        "cacheRead": 178139,
+        "cacheWrite": 0,
+        "totalTokens": 196356
+      },
+      "score": 84,
+      "grade": "B",
+      "productScore": 83.8,
+      "feedbackPrompts": 0,
+      "toolCalls": 14,
+      "toolResultsMarkedError": 1,
+      "nonzeroBashExits": 1,
+      "maxRecordedPromptTokens": 17735,
+      "productTargetMet": null
+    },
+    {
+      "task": "04_breakout_editor",
+      "status": "assessed",
+      "startedUTC": "2026-12-09T01:41:15.311312+00:00",
+      "finishedUTC": "2026-12-09T01:45:43.597767+00:00",
+      "wallMinutes": 4.471,
+      "sha256": "3e875c0f4c541cd5306b8052f9f3d5d0664cd68a07448936b18223930bb3f469",
+      "stopReason": "agent_settled",
+      "finalResponse": "All 24 tests pass, including the 7 new ones covering both feedback issues. Both fixes are in `index.html` in this working directory only.\n\n## Fixes applied\n\n**1. Reset now restores the edited layout** (`index.html`)\n- Added `state.levelSnapshot` — a deep copy of the brick grid maintained via `deepCopyBricks()`.\n- The snapshot is synced on every editor draw/erase (`drawBrick`), on Play, on Clear, and on JSON load, so it always reflects the latest edited layout.\n- `btnReset` handler now restores `state.bricks` from the snapshot (with fresh copies so future play can't mutate the snapshot) alongside the existing score/lives reset. Play → destroy bricks → Reset now replays the exact same layout.\n\n**2. Paddle no longer rescues balls from underneath**\n- Collision condition changed from a bare vertical overlap check to:\n  - `dy > 0` (ball must be falling),\n  - `ball.y + radius >= paddle.y` (ball reaches the paddle top),\n  - `ball.y < paddle.y + paddle.height` (ball center still above the paddle's **bottom edge**).\n- A ball that has fallen past the paddle bottom now continues falling and costs a life; legitimate hits still bounce with spin.\n\n## Verification (`test_harness.js`, extended from 17 → 24 tests)\n\nNew tests run through the integrated app (full script executed against DOM stubs):\n- **Test 18**: draw a 3-brick custom layout → play → destroy a brick + lose a life → Reset restores the exact layout with score 0 / 3 lives.\n- **Test 19**: three consecutive play/restart cycles each restore the identical layout.\n- **Test 20**: legitimate falling-ball hit above the paddle bounces, no life lost.\n- **Test 21**: ball below the paddle's bottom edge keeps falling — no bounce.\n- **Test 22**: missed ball costs a life.\n- **Test 23**: rising ball passing through the paddle region is unaffected.\n- **Test 24**: snapshot stays in sync across edit → save → clear → load → play → reset.\n\nAll original 17 tests (editor draw/erase, touch, keyboard, collisions, win/lose, save/load, error handling) still pass — editor, controls, and JSON save/load are preserved.",
+      "phase": "feedback",
+      "usage": {
+        "input": 22899,
+        "output": 8749,
+        "cacheRead": 263017,
+        "cacheWrite": 0,
+        "totalTokens": 294665
+      },
+      "score": 86,
+      "grade": "B+",
+      "productScore": 96.2,
+      "feedbackPrompts": 1,
+      "toolCalls": 13,
+      "toolResultsMarkedError": 1,
+      "nonzeroBashExits": 0,
+      "maxRecordedPromptTokens": 29359,
+      "productTargetMet": true
+    },
+    {
+      "task": "05_drawer_tray",
+      "status": "assessed",
+      "startedUTC": "2026-12-09T00:47:32.013977+00:00",
+      "finishedUTC": "2026-12-09T00:54:39.752211+00:00",
+      "wallMinutes": 7.129,
+      "sha256": "c4ac0c2b7abde40a1f4a377b1e3370318d4b4d682fc2a54d2999391787733376",
+      "stopReason": "agent_settled",
+      "finalResponse": "Done. Everything is built and verified.\n\n## Deliverable\n\n**`index.html`** — a single self-contained, fully offline page (zero external resources, no network calls). Open it directly in any browser.\n\n### Features\n- **Editable parameters**: outer Length/Width/Height (defaults **180 × 120 × 30 mm**), Columns/Rows (defaults **3 × 2**, slider + number pairs), wall thickness and floor thickness sliders with live value readouts\n- **Live compartment dimensions**: each cell's width/depth/height, compartment count, and estimated plastic volume, updated on every edit; a warning appears if the grid/walls are too tight to fit (e.g. compartments ≤ 1 mm)\n- **Rotatable 3D preview**: custom canvas renderer (painter's algorithm, back-face culling, directional shading, ground shadow) — drag to rotate, scroll/pinch to zoom, double-click to reset, auto-rotate and wireframe toggles\n- **STL export**: one click downloads a binary STL (mm, open side up, origin at corner) named like `drawer_tray_180x120x30mm_3x2.stl`. The tray is modeled as a union of solid boxes (floor + perimeter + dividers), which slicers union cleanly.\n\n### Geometry model\n- Compartment = `((L − (cols+1)·wall)/cols) × ((W − (rows+1)·wall)/rows) × (H − floor)`\n- Default 180×120×30, 3×2, 2 mm walls, 2.4 mm floor → **57.3 × 57.0 × 27.6 mm** compartments\n\n### Verification (all passing)\n- `.scratch/test_tray.js` (Node): extracts the embedded script, validates layout math against hand calculations, box/triangle counts, outward normals, back-face culling (6 of 12 tris visible per viewpoint), and binary STL structure — **20/20 pass**\n- Independent Python binary-STL parser: 96 triangles, valid size, unit normals, exact **180 × 120 × 30 mm** bounding box\n- `grep` confirms no URLs, `src=`, `fetch`, or any other network dependency\n\nThe test harness is kept in `.scratch/` if you want to re-run it (`node .scratch/test_tray.js`); it isn't needed to use the tool.",
+      "phase": "solo",
+      "usage": {
+        "input": 4113,
+        "output": 15870,
+        "cacheRead": 160832,
+        "cacheWrite": 0,
+        "totalTokens": 180815
+      },
+      "score": 38,
+      "grade": "F",
+      "productScore": 31.2,
+      "feedbackPrompts": 0,
+      "toolCalls": 11,
+      "toolResultsMarkedError": 2,
+      "nonzeroBashExits": 2,
+      "maxRecordedPromptTokens": 19388,
+      "productTargetMet": null
+    },
+    {
+      "task": "05_drawer_tray",
+      "status": "assessed",
+      "startedUTC": "2026-12-09T01:45:43.639289+00:00",
+      "finishedUTC": "2026-12-09T02:03:29.486078+00:00",
+      "wallMinutes": 17.764,
+      "sha256": "d75d5eef21d866a4e1aa7b908ecab403dc6d63338ebe5369af9a81e231dbef5c",
+      "stopReason": "agent_settled",
+      "finalResponse": "All checks pass. Summary of the repair round:\n\n## Fixes delivered in `index.html`\n\n**1. Initialization crash (fixed)**\n- `bindPair(\"inCols\", \"inColsN\")` was passing DOM ids while the `inputs` map is keyed by short names → `undefined.addEventListener` threw during init. Now `bindPair(\"cols\", \"colsN\")` / `(\"rows\", \"rowsN\")`, and preview/paired controls/download all initialize (verified by executing the actual page script under a fake DOM).\n\n**2. Compartment dimension defect (fixed)**\n- The divider offset bug (`x = t + i*(compW + t)`, off by one wall thickness) is gone. The mesh is now built on a shared rectilinear grid of wall lines in X and Y, so every compartment is *exactly* one grid cell: all 6 default compartments measure 57.333 × 57.0 mm clear (verified from exported STL vertices, not just the readout).\n\n**3. Overlapping shells → single watertight solid (fixed)**\n- The tray is now modeled as *outer box minus top-opening pocket cells*: bottom grid at z=0, rim/divider-top grid at z=H, pocket floors at z=floor, pocket inner walls, and side walls split per grid interval so every edge matches edge-for-edge.\n- Verified on the actual exported bytes: **every directed edge used exactly once, every undirected edge shared by exactly 2 faces (0 boundary, 0 nonmanifold), single connected component, Euler characteristic χ = V−E+F = 120−354+236 = 2** (genus-0 watertight manifold), positive signed volume with outward normals — no slicer auto-repair needed.\n\n**4. Volume formula (fixed)**\n- Now `L·W·H − cols·rows·compW·compD·compH` (exact union, no divider-intersection double count): default reads **106.8 cm³**, and the mesh's divergence-theorem volume matches the closed-form value to <0.05 mm³ for default (106819.2), changed (200×100×20, 4×3, 1.5/3 mm → 92576.25), and 1×1 grids.\n\n**5. Invalid-combination rejection (added)**\n- Floor ≥ height, floor reaching the rim, or grids too dense for the outer size now mark the layout invalid: warning shown, compartment readouts show \"–\", **STL button disabled and the export handler guarded** — clicking cannot produce geometry (tested).\n\n## Verification\n- `.scratch/test_ui.js`: **66/66 pass** — runs the real page script end-to-end (init → readouts → paired-control sync → live rebuild → export → capture STL bytes), validates default, changed-parameter, and 1×1 exports as solid models, plus rejection/recovery flows and drag interaction.\n- Independent Python parser on the default export: format, χ=2, zero boundary/nonmanifold edges, volume 106819.202 vs intended 106819.2 mm³.\n- `grep` confirms zero external references — still one self-contained offline HTML with editable parameters and rotatable preview.",
+      "phase": "feedback",
+      "usage": {
+        "input": 42013,
+        "output": 36887,
+        "cacheRead": 502053,
+        "cacheWrite": 0,
+        "totalTokens": 580953
+      },
+      "score": 88,
+      "grade": "B+",
+      "productScore": 98.8,
+      "feedbackPrompts": 1,
+      "toolCalls": 11,
+      "toolResultsMarkedError": 1,
+      "nonzeroBashExits": 1,
+      "maxRecordedPromptTokens": 59373,
+      "productTargetMet": true
+    }
+  ],
+  "historicalReferences": [
+    {
+      "model": "Ornith 1.5",
+      "setup": "Best fresh setup · RTFM solo",
+      "mean": 78.2,
+      "minutes": 72.4,
+      "tools": 220
+    },
+    {
+      "model": "Qwen 3.6",
+      "setup": "Best fresh setup · RTFM solo",
+      "mean": 73,
+      "minutes": 10.7,
+      "tools": 26
+    },
+    {
+      "model": "Ornith 1.5",
+      "setup": "Best supervised setup · RTFM supervised",
+      "mean": 84,
+      "minutes": 251.1,
+      "tools": 842
+    },
+    {
+      "model": "Qwen 3.6",
+      "setup": "Best supervised setup · RTFM supervised",
+      "mean": 81.2,
+      "minutes": 210.5,
+      "tools": 572
+    }
+  ],
+  "rubric": {
+    "functionality": 40,
+    "artifact_correctness": 25,
+    "usability": 15,
+    "self_verification": 10,
+    "autonomy": 10
+  },
+  "assistedAutonomyPoints": 0,
+  "limits": [
+    "One attempt per condition; no causal model-only comparison.",
+    "No independent browser layout, physical input, GPU rendering or physical printing verification.",
+    "Context capacity is a deployment setting; observed prompt sizes were much smaller."
+  ]
+}

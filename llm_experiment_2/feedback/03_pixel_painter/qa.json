@@ -1,0 +1,73 @@
+{
+  "method": "Exact-source independent VM/DOM, native Skia Canvas2D pixels and actual PNG encoding. Real mouse/touch pointer handlers with synthetic coordinates; closure exposes backing canvas only. Browser layout, hit testing and physical touch unverified.",
+  "sha256": "e854f169c905dd9a1db859adb563eadabbac6d8bb6053c5930968601c35d28e8",
+  "checks": [
+    {
+      "name": "palette brush, eraser, undo and redo change actual pixels",
+      "pass": true,
+      "evidence": {
+        "original": [
+          255,
+          205,
+          117,
+          255
+        ],
+        "eraseAlpha": 0
+      }
+    },
+    {
+      "name": "touch drag interpolates stroke, clear and undo preserve pixels",
+      "pass": true,
+      "evidence": {
+        "touchStroke": true,
+        "clearUndo": true
+      }
+    },
+    {
+      "name": "new stroke after undo invalidates redo",
+      "pass": true,
+      "evidence": {
+        "redoCleared": true
+      }
+    },
+    {
+      "name": "edited dimensions produce valid PNG with painted content",
+      "pass": true,
+      "evidence": {
+        "canvas": [
+          16,
+          8
+        ],
+        "png": [
+          512,
+          256
+        ],
+        "bytes": 1059
+      }
+    },
+    {
+      "name": "undo resize restores old dimensions and content",
+      "pass": true,
+      "evidence": {
+        "oldDimensionsRestored": true
+      }
+    },
+    {
+      "name": "one-pixel brush paints crisp single pixel",
+      "pass": true,
+      "evidence": {
+        "affected": 1,
+        "partial": 0
+      }
+    },
+    {
+      "name": "resize undo and redo restore dimensions, controls and complete pixel buffers",
+      "pass": true,
+      "evidence": {
+        "undoAndRedoExact": true
+      }
+    }
+  ],
+  "passed": 7,
+  "total": 7
+}

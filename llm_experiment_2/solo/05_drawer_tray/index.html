@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drawer Tray Maker</title>
+<style>
+  :root {
+    --bg: #14171c;
+    --panel: #1d222a;
+    --panel2: #232a34;
+    --line: #313a47;
+    --text: #e6ebf2;
+    --muted: #93a0b1;
+    --accent: #35b88f;
+    --accent2: #2b9a78;
+    --warn: #e8b64c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 14px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    padding: 14px 22px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 18px; font-weight: 650; letter-spacing: .3px; }
+  header span { color: var(--muted); font-size: 13px; }
+  #layout {
+    display: grid; grid-template-columns: 340px 1fr; gap: 0;
+    height: calc(100vh - 53px);
+  }
+  @media (max-width: 860px) { #layout { grid-template-columns: 1fr; height: auto; } }
+  #controls {
+    padding: 18px; overflow-y: auto; border-right: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .group {
+    background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
+  }
+  .group h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--muted); margin-bottom: 10px;
+  }
+  .row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .row:last-child { margin-bottom: 0; }
+  .row label { flex: 1; color: var(--text); }
+  .row input[type="number"] {
+    width: 84px; padding: 6px 8px; border-radius: 6px;
+    border: 1px solid var(--line); background: #12161b; color: var(--text);
+    font: inherit; text-align: right;
+  }
+  .row input[type="number"]:focus { outline: 1px solid var(--accent); }
+  .row .unit { color: var(--muted); font-size: 12px; width: 22px; }
+  .row input[type="range"] { flex: 1.2; accent-color: var(--accent); }
+  .warn { color: var(--warn); font-size: 12.5px; margin-top: 6px; display: none; }
+  .warn.show { display: block; }
+  table.dims { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.dims td { padding: 4px 0; border-bottom: 1px solid var(--line); }
+  table.dims tr:last-child td { border-bottom: none; }
+  table.dims td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  table.dims td:first-child { color: var(--muted); }
+  button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--accent); color: #06130e; border: none; border-radius: 8px;
+    padding: 10px 14px; font: inherit; font-weight: 650; cursor: pointer; width: 100%;
+  }
+  button:hover { background: var(--accent2); color: #fff; }
+  .chk { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .chk input { accent-color: var(--accent); }
+  #view {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(1200px 700px at 50% 35%, #1a1f27 0%, #111419 70%);
+  }
+  #cv { touch-action: none; cursor: grab; max-width: 100%; }
+  #cv.dragging { cursor: grabbing; }
+  #hint {
+    position: absolute; bottom: 12px; left: 0; right: 0; text-align: center;
+    color: var(--muted); font-size: 12px; pointer-events: none;
+  }
+  #footer-note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Drawer Tray Maker</h1>
+  <span>Parametric organizer &middot; 3D preview &middot; STL export &middot; works fully offline</span>
+</header>
+<div id="layout">
+  <aside id="controls">
+    <div class="group">
+      <h2>Outer dimensions (mm)</h2>
+      <div class="row"><label for="inLen">Length (X)</label><input type="number" id="inLen" min="30" max="400" step="1" value="180"><span class="unit">mm</span></div>
+      <div class="row"><label for="inWid">Width (Y)</label><input type="number" id="inWid" min="30" max="400" step="1" value="120"><span class="unit">mm</span></div>
+      <div class="row"><label for="inHei">Height (Z)</label><input type="number" id="inHei" min="5" max="200" step="1" value="30"><span class="unit">mm</span></div>
+    </div>
+    <div class="group">
+      <h2>Compartments</h2>
+      <div class="row">
+        <label for="inCols">Columns</label>
+        <input type="range" id="inCols" min="1" max="8" step="1" value="3">
+        <input type="number" id="inColsN" min="1" max="8" step="1" value="3" style="width:58px">
+      </div>
+      <div class="row">
+        <label for="inRows">Rows</label>
+        <input type="range" id="inRows" min="1" max="8" step="1" value="2">
+        <input type="number" id="inRowsN" min="1" max="8" step="1" value="2" style="width:58px">
+      </div>
+    </div>
+    <div class="group">
+      <h2>Material</h2>
+      <div class="row"><label for="inWall">Wall thickness</label><input type="range" id="inWall" min="0.8" max="6" step="0.2" value="2"><span class="unit" id="outWall">2.0</span></div>
+      <div class="row"><label for="inFloor">Floor thickness</label><input type="range" id="inFloor" min="0.8" max="8" step="0.2" value="2.4"><span class="unit" id="outFloor">2.4</span></div>
+      <div class="warn" id="warnMsg"></div>
+    </div>
+    <div class="group">
+      <h2>Compartment size (each)</h2>
+      <table class="dims">
+        <tr><td>Width (X)</td><td id="dCompW">&ndash;</td></tr>
+        <tr><td>Depth (Y)</td><td id="dCompD">&ndash;</td></tr>
+        <tr><td>Height (Z)</td><td id="dCompH">&ndash;</td></tr>
+        <tr><td>Compartments</td><td id="dCount">&ndash;</td></tr>
+        <tr><td>Plastic volume</td><td id="dVol">&ndash;</td></tr>
+      </table>
+    </div>
+    <div class="group">
+      <h2>Export</h2>
+      <button id="btnSTL">&#11123; Download STL (binary)</button>
+      <label class="chk"><input type="checkbox" id="chkSpin" checked> Auto-rotate preview</label>
+      <label class="chk"><input type="checkbox" id="chkWire"> Show wireframe</label>
+      <div id="footer-note">STL is in millimetres, lying flat (open side up), ready for slicing.</div>
+    </div>
+  </aside>
+  <main id="view">
+    <canvas id="cv" width="900" height="700"></canvas>
+    <div id="hint">Drag to rotate &middot; scroll / pinch to zoom &middot; double-click to reset view</div>
+  </main>
+</div>
+<script>
+"use strict";
+/* ============================================================
+ * Pure geometry model (no DOM) — also exercised by tests.
+ * ============================================================ */
+
+function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+/**
+ * Compute layout parameters from user inputs.
+ * Returns dimensions object; compartment sizes may go <= 0 if too many
+ * compartments for the tray — callers should surface a warning.
+ */
+function computeLayout(params) {
+  const L = +params.length, W = +params.width, H = +params.height;
+  const cols = clamp(Math.round(+params.cols), 1, 8);
+  const rows = clamp(Math.round(+params.rows), 1, 8);
+  const wallT = clamp(+params.wallT, 0.4, 20);
+  const floorT = clamp(+params.floorT, 0.4, 20);
+  const wallUse = wallT * (cols + 1);
+  const rowUse = wallT * (rows + 1);
+  return {
+    L, W, H, cols, rows, wallT, floorT,
+    compW: (L - wallUse) / cols,
+    compD: (W - rowUse) / rows,
+    compH: H - floorT,
+    ok: (L - wallUse) / cols > 1 && (W - rowUse) / rows > 1 && H - floorT > 0.5,
+    volumeMM3: L * W * floorT                                  // floor
+      + 2 * wallT * W * (H - floorT)                           // side walls (full W)
+      + 2 * wallT * (L - 2 * wallT) * (H - floorT)             // end walls
+      + (cols - 1) * wallT * (W - 2 * wallT) * (H - floorT)    // dividers along X
+      + (rows - 1) * wallT * (L - 2 * wallT) * (H - floorT)    // dividers along Y
+  };
+}
+
+/**
+ * Build the tray as a union of axis-aligned boxes (mm).
+ * Overlapping solids are intentional; slicers union them.
+ * Coordinates: origin at a bottom corner, +Z up, open side up.
+ */
+function buildBoxes(l) {
+  const { L, W, H, cols, rows, wallT: t, floorT: f } = l;
+  const boxes = [];
+  const box = (x0, x1, y0, y1, z0, z1) => boxes.push({ x0, x1, y0, y1, z0, z1 });
+  // Floor slab
+  box(0, L, 0, W, 0, f);
+  if (H > f) {
+    const z0 = f, z1 = H;
+    // Perimeter walls
+    box(0, L, 0, t, z0, z1);              // front
+    box(0, L, W - t, W, z0, z1);          // back
+    box(0, t, t, W - t, z0, z1);          // left
+    box(L - t, L, t, W - t, z0, z1);      // right
+    // Column dividers (run front-to-back, overlap the perimeter)
+    for (let i = 1; i < cols; i++) {
+      const x = t + i * (l.compW + t);
+      box(x, x + t, 0, W, z0, z1);
+    }
+    // Row dividers (run left-to-right)
+    for (let j = 1; j < rows; j++) {
+      const y = t + j * (l.compD + t);
+      box(0, L, y, y + t, z0, z1);
+    }
+  }
+  return boxes;
+}
+
+/** Convert boxes to a triangle soup: [[v0,v1,v2], ...] with vertices [x,y,z]. */
+function boxesToTris(boxes) {
+  const tris = [];
+  const push = (a, b, c, d) => { tris.push([a, b, c]); tris.push([a, c, d]); };
+  for (const B of boxes) {
+    const { x0, x1, y0, y1, z0, z1 } = B;
+    const A = [x0, y0, z0], Bv = [x1, y0, z0], C = [x1, y1, z0], D = [x0, y1, z0];
+    const E = [x0, y0, z1], F = [x1, y0, z1], G = [x1, y1, z1], Hh = [x0, y1, z1];
+    push(A, Bv, F, E);   // y = y0
+    push(C, D, Hh, G);   // y = y1
+    push(Bv, C, G, F);   // x = x1
+    push(D, A, E, Hh);   // x = x0
+    push(E, F, G, Hh);   // z = z1 (top)
+    push(D, C, Bv, A);   // z = z0 (bottom)
+  }
+  return tris;
+}
+
+/** Face normal for a triangle (right-handed). */
+function triNormal(t) {
+  const [a, b, c] = t;
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+  const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+  const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+  const len = Math.hypot(nx, ny, nz) || 1;
+  return [nx / len, ny / len, nz / len];
+}
+
+/** Binary STL encoder: returns a Uint8Array. */
+function buildBinarySTL(tris) {
+  const out = new DataView(new ArrayBuffer(84 + tris.length * 50));
+  const hdr = "Drawer tray - generated by Drawer Tray Maker (offline)";
+  for (let i = 0; i < Math.min(80, hdr.length); i++) out.setUint8(i, hdr.charCodeAt(i));
+  out.setUint32(80, tris.length, true);
+  let o = 84;
+  for (const t of tris) {
+    const n = triNormal(t);
+    out.setFloat32(o, n[0], true); out.setFloat32(o + 4, n[1], true); out.setFloat32(o + 8, n[2], true);
+    o += 12;
+    for (let k = 0; k < 3; k++) {
+      out.setFloat32(o, t[k][0], true);
+      out.setFloat32(o + 4, t[k][1], true);
+      out.setFloat32(o + 8, t[k][2], true);
+      o += 12;
+    }
+    out.setUint16(o, 0, true); o += 2;
+  }
+  return new Uint8Array(out.buffer);
+}
+
+/* ============================================================
+ * Renderer + UI (browser only)
+ * ============================================================ */
+function initApp() {
+  const cv = document.getElementById("cv");
+  const ctx = cv.getContext("2d");
+
+  const el = (id) => document.getElementById(id);
+  const inputs = {
+    len: el("inLen"), wid: el("inWid"), hei: el("inHei"),
+    cols: el("inCols"), colsN: el("inColsN"), rows: el("inRows"), rowsN: el("inRowsN"),
+    wall: el("inWall"), floor: el("inFloor")
+  };
+
+  const state = {
+    yaw: -0.65, pitch: 0.42, zoom: 1,
+    dragging: false, lx: 0, ly: 0,
+    spin: true, wire: false
+  };
+
+  let layout = null, tris = [], trisWithNormal = [];
+
+  function readParams() {
+    return {
+      length: inputs.len.value, width: inputs.wid.value, height: inputs.hei.value,
+      cols: inputs.cols.value, rows: inputs.rows.value,
+      wallT: inputs.wall.value, floorT: inputs.floor.value
+    };
+  }
+
+  function rebuild() {
+    layout = computeLayout(readParams());
+    tris = boxesToTris(buildBoxes(layout));
+    trisWithNormal = tris.map(t => ({ t, n: triNormal(t) }));
+    updateReadout();
+    if (!state.dragging && !state.spin) draw();
+  }
+
+  function updateReadout() {
+    const l = layout, f = (v) => (Math.round(v * 10) / 10).toFixed(1) + " mm";
+    el("outWall").textContent = l.wallT.toFixed(1);
+    el("outFloor").textContent = l.floorT.toFixed(1);
+    el("dCompW").textContent = f(l.compW);
+    el("dCompD").textContent = f(l.compD);
+    el("dCompH").textContent = f(l.compH);
+    el("dCount").textContent = l.cols + " × " + l.rows + " = " + (l.cols * l.rows);
+    el("dVol").textContent = (l.volumeMM3 / 1000).toFixed(1) + " cm³";
+    const warn = el("warnMsg");
+    if (!l.ok) {
+      warn.textContent = "Compartments are too small (≤ 1 mm). Reduce the grid or wall thickness, or enlarge the tray.";
+      warn.classList.add("show");
+    } else warn.classList.remove("show");
+  }
+
+  /* ---------- 3D drawing ---------- */
+  function draw() {
+    const w = cv.width, h = cv.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const l = layout;
+    const cx = l.L / 2, cy = l.W / 2, cz = l.H / 2;
+    const maxDim = Math.max(l.L, l.W, l.H * 2);
+    const scale = (Math.min(w, h) / (maxDim * 1.55)) * state.zoom;
+
+    const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+    const cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+    const light = normalize3([-0.4, -0.55, 0.75]);
+
+    function project(v) {
+      // translate to center
+      let x = v[0] - cx, y = v[1] - cy, z = v[2] - cz;
+      // yaw around Z
+      let x1 = x * cosY - y * sinY;
+      let y1 = x * sinY + y * cosY;
+      // pitch around X'
+      let y2 = y1 * cosP - z * sinP;
+      let z2 = y1 * sinP + z * cosP;
+      // camera along +Z'
+      return { sx: w / 2 + x1 * scale, sy: h / 2 - y2 * scale, depth: z2 };
+    }
+
+    const faces = [];
+    for (const { t, n } of trisWithNormal) {
+      const p0 = project(t[0]), p1 = project(t[1]), p2 = project(t[2]);
+      // back-face cull in screen space (CCW front faces)
+      const cross = (p1.sx - p0.sx) * (p2.sy - p0.sy) - (p2.sx - p0.sx) * (p1.sy - p0.sy);
+      if (cross >= 0) continue;
+      // rotated normal for shading
+      let nx = n[0], ny = n[1], nz = n[2];
+      let nx1 = nx * cosY - ny * sinY, ny1 = nx * sinY + ny * cosY;
+      let ny2 = ny1 * cosP - nz * sinP, nz2 = ny1 * sinP + nz * cosP;
+      const shade = Math.max(0, nx1 * light[0] + ny2 * light[1] + nz2 * light[2]);
+      faces.push({
+        pts: [p0, p1, p2],
+        depth: (p0.depth + p1.depth + p2.depth) / 3,
+        shade
+      });
+    }
+    faces.sort((a, b) => a.depth - b.depth);
+
+    const base = [53, 184, 143];
+    for (const f of faces) {
+      const s = 0.35 + 0.65 * f.shade;
+      ctx.fillStyle = "rgb(" + Math.round(base[0] * s) + "," + Math.round(base[1] * s) + "," + Math.round(base[2] * s) + ")";
+      ctx.beginPath();
+      ctx.moveTo(f.pts[0].sx, f.pts[0].sy);
+      ctx.lineTo(f.pts[1].sx, f.pts[1].sy);
+      ctx.lineTo(f.pts[2].sx, f.pts[2].sy);
+      ctx.closePath();
+      ctx.fill();
+      if (state.wire) { ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 0.6; ctx.stroke(); }
+    }
+
+    // ground shadow ellipse
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.ellipse(w / 2, h / 2 + (l.W / 2) * scale * 0.9, l.L * scale * 0.55, l.L * scale * 0.16, 0, 0, Math.PI * 2);
+    ctx.filter = "blur(6px)";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function normalize3(v) {
+    const m = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / m, v[1] / m, v[2] / m];
+  }
+
+  /* ---------- interaction ---------- */
+  let pinchDist = null;
+  cv.addEventListener("pointerdown", (e) => {
+    state.dragging = true; state.lx = e.clientX; state.ly = e.clientY;
+    cv.classList.add("dragging"); cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!state.dragging) return;
+    state.yaw += (e.clientX - state.lx) * 0.01;
+    state.pitch = clamp(state.pitch + (e.clientY - state.ly) * 0.01, -1.45, 1.45);
+    state.lx = e.clientX; state.ly = e.clientY;
+  });
+  const endDrag = () => { state.dragging = false; cv.classList.remove("dragging"); };
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+  cv.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    state.zoom = clamp(state.zoom * (e.deltaY < 0 ? 1.1 : 0.9), 0.3, 4);
+  }, { passive: false });
+  cv.addEventListener("dblclick", () => {
+    state.yaw = -0.65; state.pitch = 0.42; state.zoom = 1;
+  });
+  // touch pinch zoom
+  cv.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+  cv.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && pinchDist) {
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      state.zoom = clamp(state.zoom * (d / pinchDist), 0.3, 4);
+      pinchDist = d;
+    }
+  }, { passive: true });
+  cv.addEventListener("touchend", () => { pinchDist = null; });
+
+  /* ---------- controls wiring ---------- */
+  function bindPair(a, b) {
+    inputs[a].addEventListener("input", () => { inputs[b].value = inputs[a].value; rebuild(); });
+    inputs[b].addEventListener("input", () => { inputs[a].value = inputs[b].value; rebuild(); });
+  }
+  bindPair("inCols", "inColsN");
+  bindPair("inRows", "inRowsN");
+  for (const k of ["len", "wid", "hei", "wall", "floor"]) {
+    inputs[k].addEventListener("input", rebuild);
+  }
+  el("chkSpin").addEventListener("change", (e) => { state.spin = e.target.checked; });
+  el("chkWire").addEventListener("change", (e) => { state.wire = e.target.checked; });
+
+  el("btnSTL").addEventListener("click", () => {
+    const bytes = buildBinarySTL(tris);
+    const blob = new Blob([bytes], { type: "application/octet-stream" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    const l = layout;
+    a.download = "drawer_tray_" + l.L + "x" + l.W + "x" + l.H + "mm_" + l.cols + "x" + l.rows + ".stl";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  /* ---------- render loop ---------- */
+  rebuild();
+  (function loop() {
+    if (state.spin && !state.dragging) { state.yaw += 0.006; }
+    draw();
+    requestAnimationFrame(loop);
+  })();
+}
+
+if (typeof document !== "undefined" && typeof window !== "undefined") {
+  initApp();
+}
+
+/* Export pure functions for tests / reuse */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { clamp, computeLayout, buildBoxes, boxesToTris, triNormal, buildBinarySTL };
+}
+</script>
+</body>
+</html>

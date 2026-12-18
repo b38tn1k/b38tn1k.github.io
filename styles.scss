@@ -149,7 +149,37 @@ body.wide { --measure: 104ch; }
 }
 .entry-date { flex: 0 0 10ch; color: var(--dim); }
 .entry-kind { flex: 0 0 8ch; color: var(--dim); }
-.entry-title { flex: 1 1 24ch; }
+.entry-title {
+  flex: 1 1 24ch;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 1.5ch;
+}
+.entry-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry-topics {
+  // Give the title priority when a row runs out of space.
+  flex: 0 10 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: .8rem;
+  &:focus-within { flex-shrink: 0; overflow: visible; }
+  a { color: inherit; font-weight: normal; text-decoration: none; }
+  a + a::before { content: " · " / ""; }
+  a:hover, a:focus { color: var(--link); text-decoration: underline; }
+  @media (max-width: 46em) {
+    flex-shrink: 0;
+    a + a { display: none; }
+  }
+}
 
 .section-head {
   margin: 2.5rem 0 .75rem;
@@ -332,7 +362,7 @@ pre {
 
 .release-head {
   margin-bottom: 1.5rem;
-  img { width: 100%; max-width: 22rem; margin: 0 0 1rem; }
+  img { width: 100%; max-width: 22rem; height: auto; margin: 0 0 1rem; }
 }
 .release-artists { margin: 0 0 .5rem; color: var(--dim); }
 

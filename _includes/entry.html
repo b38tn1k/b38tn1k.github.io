@@ -3,8 +3,20 @@
 {%- elsif p.tags contains 'release' or p.tags contains 'releasehidden' -%}{%- assign kind = 'music' -%}
 {%- elsif p.tags contains 'gameprogress' or p.tags contains 'game2progress' -%}{%- assign kind = 'devlog' -%}
 {%- else -%}{%- assign kind = 'post' -%}{%- endif -%}
+{%- assign topics = p.categories | where_exp: 'topic', "topic != 'fun'" | where_exp: 'topic', "topic != 'november'" -%}
+{%- assign topic_limit = include.topic_limit | default: 2 -%}
 <li class="entry">
   <span class="entry-date"><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%Y-%m-%d" }}</time></span>
   {% unless include.hidekind %}<span class="entry-kind">[{{ kind }}]</span>{% endunless %}
-  <span class="entry-title"><a href="{{ p.url | relative_url }}">{{ p.title | strip }}</a></span>
+  <span class="entry-title">
+    <a class="entry-name" href="{{ p.url | relative_url }}" title="{{ p.title | strip | escape }}">{{ p.title | strip }}</a>
+    {% if topics.size > 0 and topic_limit > 0 %}
+    <span class="entry-topics">
+      {%- for topic in topics limit:topic_limit -%}
+      {%- assign topic_label = site.data.topic_labels[topic] | default: topic -%}
+      <a href="{{ '/categories/' | relative_url }}#{{ topic | slugify }}" rel="tag" aria-label="Posts about {{ topic_label | escape }}">{{ topic_label | escape }}</a>
+      {%- endfor -%}
+    </span>
+    {% endif %}
+  </span>
 </li>

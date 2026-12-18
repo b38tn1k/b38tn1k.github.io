@@ -4,7 +4,7 @@ permalink:           pretty
 # Setup
 title:               B38TN1K
 tagline:             aka James
-url:                 https://b38tn1k.github.io
+url:                 https://b38tn1k.com
 repository:          b38tn1k/b38tn1k.github.io
 baseurl:             ""
 description:         "James Carthew (B38TN1K): music, robots, games, generative art and other junk."
@@ -16,7 +16,7 @@ sass:
 # About/contact
 author:
   name:              James Carthew
-  url:               https://b38tn1k.github.io/
+  url:               https://b38tn1k.com/
 
 github: https://github.com/b38tn1k
 

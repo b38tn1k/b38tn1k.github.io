@@ -7,6 +7,7 @@
 // Monochrome on purpose. Hierarchy comes from weight, underline and grey
 // level; no hue carries meaning anywhere. Light is a straight inversion.
 @mixin theme-dark {
+  color-scheme: dark;
   --bg:    #000000;
   --fg:    #c9c9c9;
   --link:  #ffffff;
@@ -17,6 +18,7 @@
 }
 
 @mixin theme-light {
+  color-scheme: light;
   --bg:    #ffffff;
   --fg:    #333333;
   --link:  #000000;
@@ -436,4 +438,11 @@ pre {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.5ch;
+}
+
+.rss-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .5ch;
+  svg { display: block; width: 1em; height: 1em; flex: none; }
 }

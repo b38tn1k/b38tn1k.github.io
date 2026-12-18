@@ -26,9 +26,15 @@
   <footer class="footer">
     <span>$ {{ site.title }}</span>
     <a href="{{ '/archive/' | relative_url }}">archive</a>
-    <a href="{{ '/atom.xml' | relative_url }}">rss</a>
+    <a class="rss-link" href="{{ '/atom.xml' | relative_url }}" type="application/atom+xml" aria-label="Subscribe to RSS">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect width="24" height="24" rx="3" fill="#f26522"/>
+        <circle cx="6" cy="18" r="1.8" fill="#fff"/>
+        <path d="M6 11a7 7 0 0 1 7 7M6 5a13 13 0 0 1 13 13" fill="none" stroke="#fff" stroke-width="2.5"/>
+      </svg>
+      rss
+    </a>
     <a href="{{ site.github }}">source</a>
-    <a href="{{ '/old/' | relative_url }}">old index</a>
     <a href="{{ '/world/' | relative_url }}">new fun version</a>
   </footer>
 
@@ -40,10 +46,11 @@
       var root = document.documentElement;
       var label = button.querySelector('.theme-toggle-label');
       var icon = button.querySelector('.theme-toggle-icon');
+      var systemTheme = window.matchMedia('(prefers-color-scheme: light)');
 
       function active() {
         return root.getAttribute('data-theme') ||
-          (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          (systemTheme.matches ? 'light' : 'dark');
       }
       function paint() {
         var next = active() === 'dark' ? 'light' : 'dark';
@@ -60,6 +67,7 @@
         try { localStorage.setItem('theme', next); } catch (e) {}
         paint();
       });
+      systemTheme.addEventListener('change', paint);
     })();
   </script>
 </body>

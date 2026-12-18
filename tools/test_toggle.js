@@ -1,41 +1,86 @@
-// Runs the real theme-toggle script from _layouts/default.html against a stub
-// DOM.  node tools/test_toggle.js   (exits non-zero on failure)
-// Minimal DOM stub: enough to run the real toggle script unmodified.
-const store = {};
-const el = (t) => ({ _t: t, textContent: '', hidden: true, attrs: {},
-  setAttribute(k, v) { this.attrs[k] = v; },
-  getAttribute(k) { return this.attrs[k] ?? null; },
-  addEventListener(_, fn) { this.click = fn; },
-  querySelector(sel) { return sel.includes('label') ? label : icon } });
-const label = el('span'), icon = el('span');
-const button = el('button');
-const root = el('html');
-global.document = { documentElement: root, querySelector: () => button };
-global.window = { matchMedia: () => ({ matches: false }) };   // OS says dark
-global.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => store[k] = v };
+// Runs the actual pre-paint and theme-control scripts with simulated device
+// preferences and storage. Run: node tools/test_toggle.js
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
 
-const fs = require('fs');
-const src = fs.readFileSync('_layouts/default.html', 'utf8');
-eval(src.match(/<script>([\s\S]*?)<\/script>/)[1]);
+const scriptFrom = path => fs.readFileSync(path, 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+const headScript = scriptFrom('_includes/head.html');
+const toggleScript = scriptFrom('_layouts/default.html');
 
-let failed = 0;
-const check = (desc, got, want) =>
-  (got !== want && failed++, console.log(`${got === want ? 'PASS' : 'FAIL'}  ${desc}: ${JSON.stringify(got)}${got === want ? '' : ' want ' + JSON.stringify(want)}`));
+function setup({ systemLight = false, savedTheme, storageBlocked = false } = {}) {
+  const store = savedTheme === undefined ? {} : { theme: savedTheme };
+  const element = () => ({
+    hidden: true, textContent: '', attrs: {}, listeners: {}, focused: false,
+    setAttribute(k, v) { this.attrs[k] = v; },
+    getAttribute(k) { return this.attrs[k] ?? null; },
+    hasAttribute(k) { return Object.hasOwn(this.attrs, k); },
+    removeAttribute(k) { delete this.attrs[k]; },
+    addEventListener(event, listener) { this.listeners[event] = listener; },
+    click() { this.listeners.click(); },
+    focus() { this.focused = true; }
+  });
+  const root = element(), button = element();
+  const label = element(), icon = element();
+  button.querySelector = selector => selector === '.theme-toggle-label' ? label : icon;
+  const changes = [];
+  const media = { matches: systemLight, addEventListener(event, listener) {
+    assert.equal(event, 'change');
+    changes.push(listener);
+  } };
+  const context = vm.createContext({
+    document: { documentElement: root, querySelector: () => button },
+    window: { matchMedia: () => media },
+    localStorage: {
+      getItem(k) { if (storageBlocked) throw Error('blocked'); return store[k] ?? null; },
+      setItem(k, v) { if (storageBlocked) throw Error('blocked'); store[k] = v; },
+      removeItem(k) { if (storageBlocked) throw Error('blocked'); delete store[k]; }
+    }
+  });
+  vm.runInContext(headScript, context);
+  vm.runInContext(toggleScript, context);
+  return { root, button, label, icon, store,
+    changeSystem(light) { media.matches = light; changes.forEach(listener => listener()); }
+  };
+}
 
-check('button unhidden by script', button.hidden, false);
-check('OS dark -> offers light', label.textContent, 'light');
-check('icon for light', icon.textContent, '◐');
-check('aria-label set', button.getAttribute('aria-label'), 'Switch to light mode');
+const automatic = setup();
+assert.equal(automatic.root.getAttribute('data-theme'), null);
+assert.equal(automatic.button.hidden, false);
+assert.equal(automatic.label.textContent, 'light');
+automatic.changeSystem(true);
+assert.equal(automatic.label.textContent, 'dark');
+assert.equal(automatic.button.getAttribute('aria-label'), 'Switch to dark mode');
+assert.equal(automatic.root.getAttribute('data-theme'), null);
+console.log('PASS: default follows the device and updates the toggle when the device changes');
 
-button.click();
-check('after click -> data-theme light', root.getAttribute('data-theme'), 'light');
-check('persisted', store.theme, 'light');
-check('now offers dark', label.textContent, 'dark');
-check('icon flipped', icon.textContent, '◑');
+automatic.button.click();
+assert.equal(automatic.root.getAttribute('data-theme'), 'dark');
+assert.equal(automatic.store.theme, 'dark');
+automatic.changeSystem(false);
+assert.equal(automatic.root.getAttribute('data-theme'), 'dark');
+assert.equal(automatic.label.textContent, 'light');
+automatic.button.click();
+assert.equal(automatic.root.getAttribute('data-theme'), 'light');
+assert.equal(automatic.store.theme, 'light');
+assert.equal(automatic.icon.textContent, '◑');
+console.log('PASS: manual light/dark choices persist and override subsequent device changes');
 
-button.click();
-check('click again -> back to dark', root.getAttribute('data-theme'), 'dark');
-check('persisted dark', store.theme, 'dark');
-check('offers light again', label.textContent, 'light');
+for (const theme of ['light', 'dark']) {
+  const saved = setup({ savedTheme: theme, systemLight: theme === 'dark' });
+  assert.equal(saved.root.getAttribute('data-theme'), theme);
+  saved.changeSystem(theme === 'light');
+  assert.equal(saved.root.getAttribute('data-theme'), theme);
+}
+const invalid = setup({ savedTheme: 'invalid', systemLight: true });
+assert.equal(invalid.root.getAttribute('data-theme'), null);
+assert.equal(invalid.label.textContent, 'dark');
+console.log('PASS: reload restores valid choices before paint and ignores invalid saved values');
 
-if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
+const blocked = setup({ storageBlocked: true });
+blocked.button.click();
+assert.equal(blocked.root.getAttribute('data-theme'), 'light');
+blocked.changeSystem(true);
+assert.equal(blocked.root.getAttribute('data-theme'), 'light');
+assert.equal(blocked.label.textContent, 'dark');
+console.log('PASS: the toggle works when browser storage is unavailable');
